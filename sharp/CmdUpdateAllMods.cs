@@ -160,7 +160,7 @@ namespace Olympus {
             }
         }
 
-        private struct ModUpdateInfo {
+        public struct ModUpdateInfo {
             public string Name { get; set; }
             public string URL { get; set; }
             public List<string> xxHash { get; set; }
@@ -182,7 +182,7 @@ namespace Olympus {
             Dictionary<string, ModUpdateInfo> updateCatalog = null;
 
             try {
-                string modUpdaterDatabaseUrl = getModUpdaterDatabaseUrl(apiMirror);
+                string modUpdaterDatabaseUrl = GetModUpdaterDatabaseUrl(apiMirror);
 
                 log.Debug($"Downloading last versions list from {modUpdaterDatabaseUrl}");
 
@@ -245,7 +245,7 @@ namespace Olympus {
         /// Retrieves the mod updater database location from everestapi.github.io.
         /// This should point to a running instance of https://github.com/maddie480/EverestUpdateCheckerServer.
         /// </summary>
-        private static string getModUpdaterDatabaseUrl(bool apiMirror) {
+        public static string GetModUpdaterDatabaseUrl(bool apiMirror) {
             if (apiMirror) return "https://everestapi.github.io/updatermirror/everest_update.yaml";
 
             using (HttpClient wc = new HttpClientWithCompressionSupport()) {

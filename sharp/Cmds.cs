@@ -35,6 +35,7 @@ namespace Olympus {
                 new CmdFree(),
                 new CmdGetEnv(),
                 new CmdGetLoennLatestVersion(),
+                new CmdGetModDownloadURL(),
                 new CmdGetModIdToCategoryMap(),
                 new CmdGetModIdToDescriptionMap(),
                 new CmdGetModIdToNameMap(),
@@ -47,6 +48,7 @@ namespace Olympus {
                 new CmdInstallOlympus(),
                 new CmdLaunch(),
                 new CmdLaunchLoenn(),
+                new CmdLoadModDatabase(),
                 new CmdModList(),
                 new CmdPauseTask(),
                 new CmdPoll(),
@@ -56,7 +58,6 @@ namespace Olympus {
                 new CmdResumeTask(),
                 new CmdScanDragAndDrop(),
                 new CmdSetLanguageMap(),
-                new CmdSetOlympusVersion(),
                 new CmdStatus(),
                 new CmdUninstallEverest(),
                 new CmdUninstallLoenn(),
@@ -89,6 +90,7 @@ namespace Olympus {
     }
 
     public abstract class Cmd {
+        private static readonly Logger log = new Logger(nameof(Cmds));
         private static readonly Logger logStatus = new Logger("Cmd.Status");
         private static readonly Logger logUnpack = new Logger("Cmd.Unpack");
 
@@ -138,6 +140,7 @@ namespace Olympus {
         }
 
         public static IEnumerator Download(string url, long length, Stream copy) {
+            log.Info("Downloading " + url + " (expected length " + length + ")");
             yield return Status($"{Lang.Get("downloadingfile")} {Path.GetFileName(url)}", false, "download", false);
             yield return Status("", false, "download", false);
 

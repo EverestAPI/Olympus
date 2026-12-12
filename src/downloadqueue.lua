@@ -106,7 +106,8 @@ end
 
 
 -- Enqueues a new mod download.
--- opts: { name = display name, autoclose = quit when it has finished }
+-- opts: { name = display name, autoclose = quit when it has finished,
+--         onSuccess = called when the download finishes, onFailure = called when it fails or gets canceled }
 function downloadqueue.enqueue(url, mirrorName, opts)
     opts = opts or {}
     local task = {
@@ -120,11 +121,26 @@ function downloadqueue.enqueue(url, mirrorName, opts)
         progress = false, -- number 0..1, or false for indeterminate
         interruptRequest = nil, -- "pause" or "cancel"
         sharpTask = false,
+
+        onSuccess = opts.onSuccess,
+        onFailure = opts.onFailure,
     }
     tasks[#tasks + 1] = task
     emit()
     downloadqueue.ensureRunning()
     return task
+end
+
+
+-- Safely fires one of the per-task callbacks. The callback receives the task.
+local function notifyCallback(cb, task)
+    if not cb then
+        return
+    end
+    local ok, err = pcall(cb, task)
+    if not ok then
+        log.warning("downloadqueue callback error:", err)
+    end
 end
 
 
@@ -231,6 +247,7 @@ function downloadqueue.processTask(task)
                 task.state = "canceled"
                 task.interruptRequest = nil
                 emit()
+                notifyCallback(task.onFailure, task)
                 return
             end
 
@@ -245,6 +262,7 @@ function downloadqueue.processTask(task)
             task.state = "canceled"
             task.interruptRequest = nil
             emit()
+            notifyCallback(task.onFailure, task)
             return
         end
 
@@ -255,7 +273,13 @@ function downloadqueue.processTask(task)
                 local update = all[i]
                 if update ~= nil then
                     last = update
-                    task.status = update[1]
+                    modId = tostring(update[1]):match("^#modid(.+)$")
+                    if modId then
+                        log.debug("Intercepted the id of the mod:", modId)
+                        task.modId = modId
+                    else
+                        task.status = update[1]
+                    end
                     if type(update[2]) == "number" then
                         task.progress = update[2]
                     else
@@ -279,6 +303,7 @@ function downloadqueue.processTask(task)
         task.state = "canceled"
         task.interruptRequest = nil
         emit()
+        notifyCallback(task.onFailure, task)
         return
     end
 
@@ -287,12 +312,14 @@ function downloadqueue.processTask(task)
         task.status = task.status or "error"
         task.progress = false
         emit()
+        notifyCallback(task.onFailure, task)
         return
     end
 
     task.state = "done"
     task.progress = 1
     emit()
+    notifyCallback(task.onSuccess, task)
 
     if task.autoclose then
         threader.sleep(2)
@@ -331,6 +358,7 @@ function downloadqueue.cancel(task)
         end
         task.state = "canceled"
         emit()
+        notifyCallback(task.onFailure, task)
     end
     return task
 end

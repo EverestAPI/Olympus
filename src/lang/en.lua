@@ -48,6 +48,8 @@ To fix this, reinstall Olympus following the instructions on the Everest website
     olympus_isn_t_fully_installed_please_run = [[Olympus isn't fully installed.
 Please run install.sh to install the one-click installer handler.
 install.sh can be found in your Olympus installation folder.]],
+    downloading_dependencies = [[Downloading dependencies]],
+    downloading_and_enabling_dependencies = [[Downloading and enabling dependencies]],
 
     -- downloadqueue.lua
     downloads = [[Downloads]],
@@ -360,12 +362,12 @@ Do you want to disable %s as well?]],
     edit_modpresets_txt = [[Edit modpresets.txt]],
     add_preset = [[Add preset]],
     mod_presets = [[Mod presets]],
+    show_mod_descriptions = [[Show descriptions]],
     enabled = [[Enabled]],
     update_all = [[Update All]],
     update_enabled_mods_only = [[Update enabled]],
     open_mods_folder = [[Open mods folder]],
     install_mod_file = [[Install mod file]],
-    edit_blacklist_txt = [[Edit blacklist.txt]],
     filter_list = [[Filters:]],
     all_categories = [[All categories]],
     no_category = [[No category]],
@@ -413,6 +415,10 @@ Tip: Disabling the mod prevents Everest from loading it, and is as efficient as 
     update_mods_on_startup = [[Update Mods on Startup]],
     use_opengl = [[Use OpenGL]],
     close_after_one_click_install = [[Close after One-Click Install]],
+    auto_enable_dependencies_on_download = [[Dependencies of New Mods]],
+    download_and_enable_default = [[Download & Enable (Default)]],
+    only_download = [[Download Only]],
+    leave_deps_alone = [[Do nothing]],
     open_installation_folder = [[Open installation folder]],
     open_log_and_config_folder = [[Open log and config folder]],
     mirrors = [[Mirrors]],
@@ -429,7 +435,7 @@ over the lazy dog.]],
 - ]],
     can_help_if_the_install_everest_or_downl = [[ can help if the "Install Everest" or "Download Mods" pages won't load. The mod browser will be slower, though!
 - ]],
-    changes_where_the_mod_images_in_the_mod_ = [[ changes where the mod images in the mod browser come from. You can choose to use no mirror, but older mods won't have images.]],
+    changes_where_the_mod_images_in_the_mod_ = [[ changes where the mod images in the mod browser come from. If you pick "Disabled", some images might be missing.]],
     language = [[Language]],
     restart_to_apply_changes_in_languages = [[You must restart Olympus for the language change to completely take effect.]],
     ui_scale = [[UI Scale]],
@@ -441,7 +447,7 @@ over the lazy dog.]],
     theme_dark = [[Dark (Default)]],
     theme_light = [[Light]],
 
-    -- C# stuff (Cmds.Download / CmdUpdateAllMods)
+    -- C# stuff (Cmds.Download / CmdUpdateAllMods / CmdInstallMod)
     csharp_downloadinglist = [[Downloading mod versions list]],
     csharp_downloadingfile = [[Downloading]],
     csharp_downloadingprogress = [[Downloading:]],
@@ -457,6 +463,12 @@ The following mods were updated:]],
     csharp_unzipping_files = [[Unzipping {0} file(s)]],
     csharp_unzipped_files = [[Unzipped {0} file(s)]],
     csharp_downloaded = [[Downloaded {0} bytes in {1} second(s).]],
+    csharp_downloading_mod_from = [[Downloading mod from {0}]],
+    csharp_parsing_everest_yaml = [[Parsing everest.yaml]],
+    csharp_mod_download_failed = [[Downloading from {0} failed, trying another mirror.]],
+    csharp_moving_mod = [[Moving mod to {0}.zip]],
+    csharp_copying_mod = [[Copying mod to {0}.zip]],
+    csharp_mod_successfully_installed = [[Successfully installed {0}]],
 }
 
 return {
