@@ -69,10 +69,6 @@ end
 -- enabling step. Dependency downloads resolve recursively: once a dependency is
 -- installed, its own missing dependencies are fetched too.
 
--- Names of dependencies that were queued for download, so a dependency required
--- by several mods only gets downloaded once.
-local dependencyDownloads = {}
-
 -- Mods whose dependencies still have to be resolved. They are processed serially
 -- by the single routine spawned by scheduleDependencyResolution below, so the
 -- blacklist and the dependency queue are never touched from two places at once.
@@ -113,7 +109,7 @@ local function resolveDependencies(root, modName)
             if depName == "Celeste" or depName == "Everest" or depName == "EverestCore" then
                 -- spare a back and forth with Olympus.Sharp, it's not getting resolved...
                 log.info("Dependency", depName, "of", modName, "is not a mod, skipping")
-            elseif dependencyDownloads[depName] or isDependencyQueued(depName) then
+            elseif isDependencyQueued(depName) then
                 log.info("Dependency", depName, "of", modName, "is already queued")
             else
                 local result, err = sharp.getModDownloadURL(depName, config.apiMirror):result()
@@ -124,16 +120,12 @@ local function resolveDependencies(root, modName)
                 elseif url == nil then
                     log.debug("Dependency", depName, "of", modName, "was not found in the database, skipping")
                 else
-                    dependencyDownloads[depName] = true
                     log.info("downloading dependency", depName, "of", modName, "(url:", url, ", mirror name:", mirrorName, ")")
                     downloadqueue.enqueue(url, mirrorName, {
                         name = depName,
                         onSuccess = function()
                             scheduleDependencyResolution(root, depName)
-                        end,
-                        onFailure = function()
-                            dependencyDownloads[depName] = nil
-                        end,
+                        end
                     })
                     modependencies.flushCachedMods()
                 end
