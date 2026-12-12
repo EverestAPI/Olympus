@@ -49,6 +49,8 @@ Pour corriger le problème, suis les instructions sur le site d'Everest pour ré
     olympus_isn_t_fully_installed_please_run = [[Olympus n'est pas complètement installé.
 Lance install.sh pour installer le gestionnaire d'installation 1-Click.
 install.sh se trouve dans le dossier d'installation d'Olympus.]],
+    downloading_dependencies = [[Téléchargement des dépendances]],
+    downloading_and_enabling_dependencies = [[Téléchargement et activation des dépendances]],
 
     -- downloadqueue.lua
     downloads = [[Téléchargements]],
@@ -83,8 +85,8 @@ Assure-toi d'être connecté à Internet et que Lönn n'est pas ouvert !]],
     -- updater.lua
     cannot_determine_currently_running_versi = [[Impossible de déterminer la version actuelle d'Olympus !]],
     checking_for_updates = [[Vérification des mises à jour...]],
-    error_downloading_builds_list = [[Impossible de téléchargement la liste des versions : ]],
-    error_downloading_builds_list_invalid_ol = [[Impossible de téléchargement la liste des versions : propriété manquante]],
+    error_downloading_builds_list = [[Impossible de télécharger la liste des versions : ]],
+    error_downloading_builds_list_invalid_ol = [[Impossible de télécharger la liste des versions : propriété manquante]],
     currently_installed_n = [[Version actuelle :
 ]],
     newest_available_n = [[Dernière version :
@@ -415,8 +417,10 @@ Astuce : Si tu désactives le mod, Everest ne le chargera pas, ce qui est tout a
     update_mods_on_startup = [[MàJ des mods au lancement]],
     use_opengl = [[Utiliser OpenGL]],
     close_after_one_click_install = [[Fermer après install. 1-click]],
-    auto_enable_dependencies_on_download = [[Activer les dépendances au téléchargement]],
+    auto_enable_dependencies_on_download = [[Dépendances des nouveaux mods]],
+    download_and_enable_default = [[Télécharger et activer (défaut)]],
     only_download = [[Télécharger uniquement]],
+    leave_deps_alone = [[Ne rien faire]],
     open_installation_folder = [[Ouvrir le dossier d'installation]],
     open_log_and_config_folder = [[Ouvrir dossier des logs et config.]],
     mirrors = [[Miroirs]],
@@ -445,7 +449,7 @@ over the lazy dog.]],
     theme_dark = [[Sombre (défaut)]],
     theme_light = [[Clair]],
 
-    -- C# stuff (Cmds.Download / CmdUpdateAllMods)
+    -- C# stuff (Cmds.Download / CmdUpdateAllMods / CmdInstallMod)
     csharp_downloadinglist = [[Téléchargement de la liste des mods]],
     csharp_downloadingfile = [[Téléchargement de]],
     csharp_downloadingprogress = [[Téléchargement -]],
@@ -461,6 +465,12 @@ Les mods suivants ont été mis à jour :]],
     csharp_unzipping_files = [[Extraction de {0} fichiers(s)]],
     csharp_unzipped_files = [[{0} fichier(s) extrait(s)]],
     csharp_downloaded = [[{0} octets téléchargés en {1} seconde(s).]],
+    csharp_downloading_mod_from = [[Téléchargement du mod depuis {0}]],
+    csharp_parsing_everest_yaml = [[Lecture de everest.yaml]],
+    csharp_mod_download_failed = [[Echec du téléchargement depuis {0}]],
+    csharp_moving_mod = [[Déplacement du mod vers {0}.zip]],
+    csharp_copying_mod = [[Copie du mod vers {0}.zip]],
+    csharp_mod_successfully_installed = [[{0} installé avec succès]],
 }
 
 return {

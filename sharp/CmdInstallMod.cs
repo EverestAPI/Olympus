@@ -34,13 +34,13 @@ namespace Olympus {
                     Exception[] ea = new Exception[1];
 
                     foreach (string mirroredUrl in CmdUpdateAllMods.GetAllMirrorUrls(url, mirrorName, mirrorPreferences)) {
-                        yield return Status($"Downloading mod from {mirroredUrl}", false, "download", false);
+                        yield return Status(string.Format(Lang.Get("downloading_mod_from"), mirroredUrl), false, "download", false);
                         ea = new Exception[1];
                         using (FileStream zipStream = File.Open(from, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete))
                             yield return Try(Download(mirroredUrl, 0, zipStream), ea);
 
                         if (ea[0] != null) {
-                            yield return Status($"Downloading from {mirroredUrl} failed, trying another mirror.\n" + ea[0], false, "download", false);
+                            yield return Status(string.Format(Lang.Get("mod_download_failed"), mirroredUrl) + "\n" + ea[0], false, "download", false);
                             continue; // to the next mirror
                         } else {
                             break; // out of the loop
@@ -51,7 +51,7 @@ namespace Olympus {
                 }
 
                 using (FileStream zipStream = File.Open(from, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) {
-                    yield return Status("Parsing everest.yaml", false, "download", false);
+                    yield return Status(Lang.Get("parsing_everest_yaml"), false, "download", false);
                     using (ZipArchive zip = new ZipArchive(zipStream, ZipArchiveMode.Read)) {
                         ZipArchiveEntry entry = zip.GetEntry("everest.yaml") ?? zip.GetEntry("everest.yml");
                         if (entry == null)
@@ -71,9 +71,9 @@ namespace Olympus {
                 if (forbiddenCharacters().IsMatch(name)) throw new Exception($"The everest.yaml name \"{name}\" contains forbidden characters");
 
                 if (fromIsTmp)
-                    yield return Status($"Moving mod to {name}.zip", false, "download", false);
+                    yield return Status(string.Format(Lang.Get("moving_mod"), name), false, "download", false);
                 else
-                    yield return Status($"Copying mod to {name}.zip", false, "download", false);
+                    yield return Status(string.Format(Lang.Get("copying_mod"), name), false, "download", false);
 
                 string path = Path.Combine(mods, $"{name}.zip");
                 if (File.Exists(path))
@@ -84,9 +84,10 @@ namespace Olympus {
                 else
                     File.Copy(from, path);
 
-                yield return Status($"Successfully installed {name}", 1f, "done", false);
-
-            } finally {
+                yield return Status(string.Format(Lang.Get("mod_successfully_installed"), name), 1f, "done", false);
+                yield return StatusSilent("#modid" + name, 1f, "done", false);
+            }
+            finally {
                 if (fromIsTmp && !string.IsNullOrEmpty(from) && File.Exists(from))
                     File.Delete(from);
             }

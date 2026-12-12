@@ -1,5 +1,6 @@
 local log = require('logger')('modinstaller')
 
+local ui, uiu, uie = require("ui").quick()
 local utils = require("utils")
 local fs = require("fs")
 local config = require("config")
@@ -68,9 +69,6 @@ end
 -- enabling step. Dependency downloads resolve recursively: once a dependency is
 -- installed, its own missing dependencies are fetched too.
 
--- Cache of the mod update database (name -> { URL, MirrorName, ... }).
-local dependencyDatabase
-
 -- Names of dependencies that were queued for download, so a dependency required
 -- by several mods only gets downloaded once.
 local dependencyDownloads = {}
@@ -80,38 +78,6 @@ local dependencyDownloads = {}
 -- blacklist and the dependency queue are never touched from two places at once.
 local resolveQueue = {}
 local resolving = false
-
-
-local function getDependencyDatabase()
-    if dependencyDatabase ~= nil then
-        return dependencyDatabase
-    end
-
-    local utilsAsync = threader.wrap("utils")
-
-    local url
-    if config.apiMirror then
-        url = "https://everestapi.github.io/updatermirror/everest_update.yaml"
-    else
-        local listUrl = utilsAsync.download("https://everestapi.github.io/modupdater.txt"):result()
-        url = listUrl and utils.trim(listUrl) or nil
-    end
-
-    if not url or #url == 0 then
-        log.warning("couldn't retrieve the mod update database URL for dependencies")
-        return nil
-    end
-
-    local data, err = utilsAsync.downloadYAML(url):result()
-    if not data then
-        log.warning("failed to download the mod update database for dependencies:", tostring(err))
-        return nil
-    end
-
-    dependencyDatabase = data
-    return data
-end
-
 
 local function isDependencyQueued(depName)
     local tasks = downloadqueue.getTasks()
@@ -138,27 +104,38 @@ local function resolveDependencies(root, modName)
         return
     end
 
+    log.info("Starting resolution of dependencies for", modName)
+
     -- Download the missing dependencies first.
     local missing = modependencies.findMissingDependenciesOf(root, modName)
     if missing and next(missing) then
-        local database = getDependencyDatabase()
-        if database then
-            for depName in pairs(missing) do
-                if not dependencyDownloads[depName] and not isDependencyQueued(depName) then
-                    local update = database[depName]
-                    if type(update) == "table" and update.URL then
-                        dependencyDownloads[depName] = true
-                        log.info("downloading dependency", depName, "of", modName)
-                        downloadqueue.enqueue(update.URL, update.MirrorName or "", {
-                            name = depName,
-                            onSuccess = function()
-                                scheduleDependencyResolution(root, depName)
-                            end,
-                            onFailure = function()
-                                dependencyDownloads[depName] = nil
-                            end,
-                        })
-                    end
+        for depName in pairs(missing) do
+            if depName == "Celeste" or depName == "Everest" or depName == "EverestCore" then
+                -- spare a back and forth with Olympus.Sharp, it's not getting resolved...
+                log.info("Dependency", depName, "of", modName, "is not a mod, skipping")
+            elseif dependencyDownloads[depName] or isDependencyQueued(depName) then
+                log.info("Dependency", depName, "of", modName, "is already queued")
+            else
+                local result, err = sharp.getModDownloadURL(depName, config.apiMirror):result()
+                local url = result["Item1"]
+                local mirrorName = result["Item2"]
+                if err then
+                    log.warn("Could not resolve download url for ", depName, "of", modName, ":", err)
+                elseif url == nil then
+                    log.debug("Dependency", depName, "of", modName, "was not found in the database, skipping")
+                else
+                    dependencyDownloads[depName] = true
+                    log.info("downloading dependency", depName, "of", modName, "(url:", url, ", mirror name:", mirrorName, ")")
+                    downloadqueue.enqueue(url, mirrorName, {
+                        name = depName,
+                        onSuccess = function()
+                            scheduleDependencyResolution(root, depName)
+                        end,
+                        onFailure = function()
+                            dependencyDownloads[depName] = nil
+                        end,
+                    })
+                    modependencies.flushCachedMods()
                 end
             end
         end
@@ -170,6 +147,7 @@ local function resolveDependencies(root, modName)
         if ok then
             if enabled and #enabled > 0 then
                 log.info("enabled dependencies of", modName, ":", table.concat(enabled, ", "))
+                modependencies.flushCachedMods()
             end
         else
             log.warning("failed to enable dependencies of", modName, ":", tostring(enabled))
@@ -180,11 +158,26 @@ end
 
 scheduleDependencyResolution = function(root, modName)
     resolveQueue[#resolveQueue + 1] = { root = root, modName = modName }
+    log.info("Scheduled mod dependency resolution for", modName)
     if resolving then
         return
     end
 
+    log.debug("Running dependency resolution routine")
     resolving = true
+
+    local loading = uie.paneled.row({
+        uie.label(lang.get(config.autoEnableDependencies == "download" and "downloading_dependencies" or "downloading_and_enabling_dependencies")),
+        uie.spinner():with({
+            width = 16,
+            height = 16
+        })
+    }):with({
+        clip = false,
+        cacheable = false
+    }):with(uiu.bottombound(16)):with(uiu.rightbound(16))
+    ui.root:addChild(loading)
+
     threader.routine(function()
         while #resolveQueue > 0 do
             local job = table.remove(resolveQueue, 1)
@@ -194,6 +187,10 @@ scheduleDependencyResolution = function(root, modName)
             end
         end
         resolving = false
+        log.debug("Stopping dependency resolution routine")
+        ui.root:removeChild(loading)
+        -- the user might do ANYTHING before installing another mod, make sure to list installed mods when that happens.
+        modependencies.flushCachedMods()
     end)
 end
 
@@ -215,12 +212,11 @@ function modinstaller.install(modurl, mirrorName, cb, autoclose, modname)
     downloadqueue.enqueue(modurl, mirrorName or "", {
         name = name,
         autoclose = autoclose,
-        onSuccess = function(last)
+        onSuccess = function(task)
             if config.autoEnableDependencies == "disabled" then
                 return
             end
-            local status = type(last) == "table" and last[1] or last
-            local modName = tostring(status):match("^Successfully installed (.+)$")
+            local modName = task.modId
             if modName then
                 local install = config.installs[config.install]
                 install = install and install.path
@@ -229,7 +225,7 @@ function modinstaller.install(modurl, mirrorName, cb, autoclose, modname)
                     log.warning("failed to schedule dependency resolution of", modName, ":", tostring(err))
                 end
             else
-                log.warning("couldn't determine the name of the installed mod, skipping dependency handling:", tostring(status))
+                log.warning("couldn't determine the name of the installed mod, skipping dependency handling:", task.status)
             end
         end
     })

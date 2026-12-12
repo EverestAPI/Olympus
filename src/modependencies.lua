@@ -5,7 +5,16 @@ local sharp = require("sharp")
 
 local modependencies = {}
 
+-- scanning mods takes a little while, not too much, but it really piles up
+-- when installing 40 dependencies in a row.
+local cachedModsByName
+local cachedModDependencies
+
 local function collectMods(root)
+    if cachedModsByName ~= nil then
+        return cachedModsByName, cachedModDependencies
+    end
+
     local task = sharp.modlist(root, true, false, false, false):result()
 
     local modsByName = {}
@@ -39,7 +48,22 @@ local function collectMods(root)
         return nil
     end
 
+    cachedModsByName = modsByName
+    cachedModDependencies = modDependencies
+
     return modsByName, modDependencies
+end
+
+-- the mod list can be reused until a mod is installed or enabled,
+-- call this method when it happens.
+function modependencies.flushCachedMods()
+    if cachedModsByName == nil then
+        return
+    end
+
+    log.debug("Flushing cached installed mod list")
+    cachedModsByName = nil
+    cachedModDependencies = nil
 end
 
 local function findDisabledDependencies(modsByName, modDependencies, modName)

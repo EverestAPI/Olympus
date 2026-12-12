@@ -375,6 +375,13 @@ local function refreshSubcategories(categoryData)
 end
 
 function scene.load()
+    -- preload the mod database for dependency installation
+    if config.autoEnableDependencies ~= "disabled" then
+        threader.routine(function()
+            sharp.loadModDatabase(config.apiMirror)
+        end)
+    end
+
     scene.loadPage(0)
 
     -- Load the categories / item types list upon entering the GameBanana screen

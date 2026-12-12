@@ -94,9 +94,9 @@ local closeAfterOneClickInstallOptions = {
 }
 
 local autoEnableDependenciesOptions = {
-    { text = lang.get("enabled_default"), data = "enabled" },
+    { text = lang.get("download_and_enable_default"), data = "enabled" },
     { text = lang.get("only_download"), data = "download" },
-    { text = lang.get("disabled"), data = "disabled" }
+    { text = lang.get("leave_deps_alone"), data = "disabled" }
 }
 
 -- Keep in sync with https://github.com/EverestAPI/Everest/blob/dev/Celeste.Mod.mm/Mod/Core/CoreModuleSettings.cs :: CreateMirrorPreferencesEntry

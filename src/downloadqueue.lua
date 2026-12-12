@@ -132,13 +132,12 @@ function downloadqueue.enqueue(url, mirrorName, opts)
 end
 
 
--- Safely fires one of the per-task callbacks. The callback receives the final
--- status string (like "Successfully installed MyMod") and the task itself.
+-- Safely fires one of the per-task callbacks. The callback receives the task.
 local function notifyCallback(cb, task)
     if not cb then
         return
     end
-    local ok, err = pcall(cb, task.status, task)
+    local ok, err = pcall(cb, task)
     if not ok then
         log.warning("downloadqueue callback error:", err)
     end
@@ -274,7 +273,13 @@ function downloadqueue.processTask(task)
                 local update = all[i]
                 if update ~= nil then
                     last = update
-                    task.status = update[1]
+                    modId = tostring(update[1]):match("^#modid(.+)$")
+                    if modId then
+                        log.debug("Intercepted the id of the mod:", modId)
+                        task.modId = modId
+                    else
+                        task.status = update[1]
+                    end
                     if type(update[2]) == "number" then
                         task.progress = update[2]
                     else
