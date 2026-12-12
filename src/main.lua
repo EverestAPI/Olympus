@@ -249,12 +249,14 @@ function love.load(args)
     if not sharpStatus then
         love.window.showMessageBox(lang.get("olympus_sharp_startup_error"), lang.get("failed_loading_olympus_sharp") .. tostring(sharpError), "error")
     else
-        log.debug("Olympus version was transmitted to sharp: " .. sharp.setOlympusVersion(utils.trim(utils.load("version.txt") or "ERROR")):result())
         threader.routine(function()
             sharp.getModIdToNameMap(fs.joinpath(fs.getStorageDir(), "cached-mod-ids-to-names.json"), config.apiMirror)
         end)
         threader.routine(function()
             sharp.getModIdToCategoryMap(fs.joinpath(fs.getStorageDir(), "cached-mod-ids-to-categories.json"), config.apiMirror)
+        end)
+        threader.routine(function()
+            sharp.getModIdToDescriptionMap(fs.joinpath(fs.getStorageDir(), "cached-mod-ids-to-descriptions.json"), config.apiMirror)
         end)
     end
 
@@ -664,7 +666,12 @@ function love.load(args)
 
         pathbar.children = uiu.map(items, uie.menuItem.map)
 
-        pathbar.children[#pathbar.children + 1] = require("downloadqueueui").makeIndicator()
+        -- The download queue indicator only joins the top bar while there is
+        -- something to download or to look at.
+        local indicator = require("downloadqueueui").makeIndicator(pathbar)
+        if indicator then
+            pathbar.children[#pathbar.children + 1] = indicator
+        end
 
         for i = 1, #pathbar.children do
             pathbar.children[i].enabled = not scener.locked

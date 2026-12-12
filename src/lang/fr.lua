@@ -325,8 +325,9 @@ Es-tu sûr(e) ?]],
     ahorn = [[Ahorn]],
     your_celeste_installation_list_is_empty_ = [[Ta liste d'installations de Celeste est vide.
 Veux-tu ouvrir le gestionnaire d'installations ?]],
-    your_celeste_installs_list_is_empty_pres = [[Ta liste d'installations de Celeste est vide.
-Appuie sur le bouton "Gérer" ci-dessous.]],
+    your_celeste_installs_list_is_empty_pres = [[Ta liste d'installations de Celeste
+est vide. Appuie sur le bouton
+"Gérer" ci-dessous.]],
 
     -- scenes/modlist.lua
     mod_manager = [[Gestionnaire de mods]],
@@ -365,11 +366,11 @@ Veux-tu aussi désactiver %s ?]],
     edit_modpresets_txt = [[Modifier modpresets.txt]],
     add_preset = [[Ajouter un groupe]],
     mod_presets = [[Groupes de mods]],
+    show_mod_descriptions = [[Afficher les descriptions]],
     enabled = [[Activé]],
     update_all = [[Tout mettre à jour]],
     open_mods_folder = [[Ouvrir le dossier Mods]],
     install_mod_file = [[Installer depuis un fichier]],
-    edit_blacklist_txt = [[Modifier blacklist.txt]],
     filter_list = [[Filtres :]],
     all_categories = [[Toutes les catégories]],
     no_category = [[Sans catégorie]],
