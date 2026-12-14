@@ -48,6 +48,8 @@ Olympus에서 Celeste 또는 Lönn을 실행할 때 문제가 발생할 수 있�
     olympus_isn_t_fully_installed_please_run = [[Olympus가 완전히 설치되지 않았습니다.
 원클릭 설치 처리기를 설치하려면 install.sh를 실행해 주세요.
 install.sh는 Olympus 설치 폴더에서 찾을 수 있습니다.]],
+    downloading_dependencies = [[종속성 다운로드 중]],
+    downloading_and_enabling_dependencies = [[종속성 다운로드 및 활성화 중]],
 
     -- downloadqueue.lua
     downloads = [[다운로드]],
@@ -412,8 +414,10 @@ Celeste 설치 관리자로 이동하시겠습니까?]],
     update_mods_on_startup = [[시작할 때 모드 업데이트]],
     use_opengl = [[OpenGL 사용]],
     close_after_one_click_install = [[원클릭 설치 후 닫기]],
-    auto_enable_dependencies_on_download = [[다운로드 시 종속성 자동 활성화]],
+    auto_enable_dependencies_on_download = [[새 모드의 종속성]],
+    download_and_enable_default = [[다운로드 및 활성화 (기본값)]],
     only_download = [[다운로드만]],
+    leave_deps_alone = [[아무것도 하지 않음]],
     open_installation_folder = [[설치 폴더 열기]],
     open_log_and_config_folder = [[로그 및 설정 폴더 열기]],
     mirrors = [[미러]],
@@ -458,6 +462,12 @@ Celeste 설치 관리자로 이동하시겠습니까?]],
     csharp_unzipping_files = [[파일 {0}개 압축 해제 중]],
     csharp_unzipped_files = [[파일 {0}개 압축 해제 완료]],
     csharp_downloaded = [[{1}초 동안 {0}바이트를 다운로드했습니다.]],
+    csharp_downloading_mod_from = [[{0}에서 모드 다운로드 중]],
+    csharp_parsing_everest_yaml = [[everest.yaml 분석 중]],
+    csharp_mod_download_failed = [[{0}에서 다운로드하지 못했습니다. 다른 미러를 시도합니다.]],
+    csharp_moving_mod = [[모드를 {0}.zip으로 이동 중]],
+    csharp_copying_mod = [[모드를 {0}.zip으로 복사 중]],
+    csharp_mod_successfully_installed = [[{0} 설치 완료]],
 }
 
 return {
