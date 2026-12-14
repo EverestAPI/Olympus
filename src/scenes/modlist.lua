@@ -1026,6 +1026,14 @@ function scene.reload()
                 uie.button(lang.get("mod_presets"), function()
                     scene.displayPresetsUI()
                 end),
+                uie.row({
+                    uie.button(lang.get("update_enabled_mods_only"), function()
+                        modupdater.updateAllMods(root, nil, "enabled", scene.reload, true)
+                    end):with({ enabled = false }):as("updateEnabledModsButton"),
+                    uie.buttonGreen(lang.get("update_all"), function()
+                        modupdater.updateAllMods(root, nil, "all", scene.reload, true)
+                    end):with({ enabled = false }):as("updateAllButton"),
+                }):with(uiu.bottombound):with(uiu.rightbound),
                 uie.checkbox(lang.get("show_mod_descriptions"), config.showModDescriptions, function(checkbox, newState)
                     config.showModDescriptions = newState
                     config.save()
@@ -1171,6 +1179,7 @@ function scene.reload()
         scene.root:findChild("enableAllButton"):setEnabled(true)
         scene.root:findChild("disableAllButton"):setEnabled(true)
         scene.root:findChild("updateAllButton"):setEnabled(true)
+        scene.root:findChild("updateEnabledModsButton"):setEnabled(true)
         scene.root:findChild("onlyShowEnabledModsCheckbox"):setEnabled(true)
         scene.root:findChild("onlyShowFavoriteModsCheckbox"):setEnabled(true)
         scene.root:findChild("showModDescriptionsCheckbox"):setEnabled(true)
