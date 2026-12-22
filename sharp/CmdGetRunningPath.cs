@@ -17,7 +17,7 @@ namespace Olympus {
 
             procname = procname.ToLowerInvariant();
 
-#if WIN32
+#if !WIN32
             string path = ProcessHelper.ReadTimeout(
                 "ps",
                 "-wweo args",
