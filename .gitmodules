@@ -7,3 +7,6 @@
 [submodule "src/luajit-request"]
 	path = src/luajit-request
 	url = https://github.com/LPGhatguy/luajit-request.git
+[submodule "src/xml2lua"]
+	path = src/xml2lua
+	url = https://github.com/manoelcampos/xml2lua.git
