@@ -1,4 +1,3 @@
-﻿using MonoMod.Utils;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -10,30 +9,31 @@ namespace Olympus {
         public override bool Taskable => true;
 
         public override string Run(string root, string procname) {
+#if MACOS
+            // macOS lacks procfs and this sucks but oh well.
+            // FIXME: This can hang on some macOS machines, but running ps in terminal works?! Further debugging required!
+            return null;
+#else
+
             procname = procname.ToLowerInvariant();
 
-            if (PlatformHelper.Is(Platform.Unix)) {
-                // macOS lacks procfs and this sucks but oh well.
-                // FIXME: This can hang on some macOS machines, but running ps in terminal works?! Further debugging required!
-                if (PlatformHelper.Is(Platform.MacOS))
-                    return null;
+#if !WIN32
+            string path = ProcessHelper.ReadTimeout(
+                "ps",
+                "-wweo args",
+                1000,
+                out _
+            ).Trim().Split('\n').FirstOrDefault(p => (string.IsNullOrEmpty(root) || p.Contains(root)) && p.ToLowerInvariant().Contains(procname))?.Trim();
 
-                string path = ProcessHelper.ReadTimeout(
-                    "ps",
-                    "-wweo args",
-                    1000,
-                    out _
-                ).Trim().Split('\n').FirstOrDefault(p => (string.IsNullOrEmpty(root) || p.Contains(root)) && p.ToLowerInvariant().Contains(procname))?.Trim();
+            if (string.IsNullOrEmpty(path))
+                return null;
 
-                if (string.IsNullOrEmpty(path))
-                    return null;
-
-                int indexOfCeleste = path.ToLowerInvariant().IndexOf(procname, StringComparison.InvariantCulture);
-                int indexOfEnd = path.LastIndexOf(Path.DirectorySeparatorChar, indexOfCeleste);
-                if (indexOfEnd < 0)
-                    indexOfEnd = path.Length;
-                return path.Substring(0, indexOfEnd);
-            }
+            int indexOfCeleste = path.ToLowerInvariant().IndexOf(procname, StringComparison.InvariantCulture);
+            int indexOfEnd = path.LastIndexOf(Path.DirectorySeparatorChar, indexOfCeleste);
+            if (indexOfEnd < 0)
+                indexOfEnd = path.Length;
+            return path.Substring(0, indexOfEnd);
+#else
 
             string procsuffix = Path.DirectorySeparatorChar + procname + ".exe";
             try {
@@ -59,6 +59,8 @@ namespace Olympus {
             }
 
             return null;
+#endif
+#endif
         }
 
     }

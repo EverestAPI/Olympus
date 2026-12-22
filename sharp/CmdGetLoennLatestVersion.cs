@@ -1,4 +1,3 @@
-﻿using MonoMod.Utils;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Net.Http;
@@ -25,17 +24,15 @@ namespace Olympus {
         }
 
         private static string GetDownloadLink(JArray assets) {
-            string wantedSuffix;
-            if (PlatformHelper.Is(Platform.Windows)) {
-                wantedSuffix = "-windows.zip";
-            } else if (PlatformHelper.Is(Platform.Linux)) {
-                wantedSuffix = "-linux.zip";
-            } else if (PlatformHelper.Is(Platform.MacOS)) {
-                wantedSuffix = "-macos.app.zip";
-            } else {
-                log.Warning($"Unsupported platform: {PlatformHelper.Current}");
-                return "";
-            }
+#if WIN32
+            const string wantedSuffix = "-windows.zip";
+#else
+#if !MACOS
+            const string wantedSuffix = "-linux.zip";
+#else
+            const string wantedSuffix = "-macos.app.zip";
+#endif
+#endif
 
             foreach (JToken artifact in assets) {
                 string url = (string) (artifact as JObject)["browser_download_url"];
