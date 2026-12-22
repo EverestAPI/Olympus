@@ -27,6 +27,6 @@
     <PackageReference Include="MonoMod.RuntimeDetour.HookGen" Version="22.01.04.03" />
     <PackageReference Include="MonoMod.Utils" Version="22.01.04.03" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
-    <PackageReference Include="YamlDotNet" Version="9.1.0" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>
