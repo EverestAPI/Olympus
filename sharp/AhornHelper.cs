@@ -1,4 +1,3 @@
-﻿using MonoMod.Utils;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -81,10 +80,11 @@ redirect_stdout(stdoutPrev)
                     return _VHDPath = path;
 
                 // VHDs are only supported on Windows by default.
-                if (!PlatformHelper.Is(Platform.Windows))
-                    return null;
-
+#if !WIN32
+                return null;
+#else
                 return _VHDPath = Path.Combine(Program.ConfigDirectory, "ahorn.vhdx");
+#endif
             }
             set {
                 _VHDPath = value;
@@ -103,10 +103,11 @@ redirect_stdout(stdoutPrev)
                     return _VHDMountPath = path;
 
                 // VHDs are only supported on Windows by default.
-                if (!PlatformHelper.Is(Platform.Windows))
-                    return null;
-
+#if !WIN32
+                return null;
+#else
                 return _VHDMountPath = VHDPath + ".mount";
+#endif
             }
             set => _VHDMountPath = value;
         }
@@ -123,16 +124,16 @@ redirect_stdout(stdoutPrev)
 
                 // The following is based off of how Ahorn's install_ahorn.jl determines the env path.
 
-                if (PlatformHelper.Is(Platform.Windows)) {
-                    return _AhornGlobalEnvPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ahorn", "env");
+#if WIN32
+                return _AhornGlobalEnvPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ahorn", "env");
 
-                } else {
-                    // This must be done like this as it behaves exactly like this on ALL non-Windows platforms.
-                    string config = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
-                    if (string.IsNullOrEmpty(config))
-                        config = Path.Combine(Environment.GetEnvironmentVariable("HOME"), ".config");
-                    return _AhornGlobalEnvPath = Path.Combine(config, "Ahorn", "env");
-                }
+#else
+                // This must be done like this as it behaves exactly like this on ALL non-Windows platforms.
+                string config = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
+                if (string.IsNullOrEmpty(config))
+                    config = Path.Combine(Environment.GetEnvironmentVariable("HOME"), ".config");
+                return _AhornGlobalEnvPath = Path.Combine(config, "Ahorn", "env");
+#endif
             }
             set {
                 if (_AhornGlobalEnvPath == value)
@@ -225,12 +226,20 @@ redirect_stdout(stdoutPrev)
             if (!force && !string.IsNullOrEmpty(JuliaPath) && File.Exists(JuliaPath))
                 return JuliaPath;
 
-            string name = PlatformHelper.Is(Platform.Windows) ? "julia.exe" : "julia";
+#if WIN32
+            const string name = "julia.exe";
+#else
+            const string name = "julia";
+#endif
             string path;
 
             if (Mode == AhornHelperMode.System) {
                 path = ProcessHelper.Read(
-                    PlatformHelper.Is(Platform.Windows) ? "where.exe" : "which",
+#if WIN32
+                    "where.exe",
+#else
+                    "which",
+#endif
                     name,
                     out _
                 ).Trim().Split('\n').FirstOrDefault()?.Trim();
@@ -239,41 +248,41 @@ redirect_stdout(stdoutPrev)
                     return JuliaPath = path;
                 }
 
-                if (PlatformHelper.Is(Platform.MacOS)) {
-                    // Sandboxing is hell and the Julia installation instructions make this path guaranteed on macOS.
-                    path = "/usr/local/bin/julia";
+#if MACOS
+                // Sandboxing is hell and the Julia installation instructions make this path guaranteed on macOS.
+                path = "/usr/local/bin/julia";
+                if (File.Exists(path)) {
+                    JuliaIsLocal = false;
+                    return JuliaPath = path;
+                }
+#endif
+
+#if WIN32
+                // Julia on Windows is a hot mess.
+                string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                IEnumerable<string> all = Directory.EnumerateDirectories(localAppData);
+
+                string localPrograms = Path.Combine(localAppData, "Programs");
+                if (Directory.Exists(localPrograms))
+                    all = all.Concat(Directory.EnumerateDirectories(localPrograms));
+
+                string localJulias = Path.Combine(localPrograms, "Julia");
+                if (Directory.Exists(localJulias))
+                    all = all.Concat(Directory.EnumerateDirectories(localJulias));
+
+                path = all
+                    .Where(p => Path.GetFileName(p).StartsWith("Julia-") || Path.GetFileName(p).StartsWith("Julia "))
+                    .OrderByDescending(p => Path.GetFileName(p.Substring(6)))
+                    .FirstOrDefault();
+
+                if (!string.IsNullOrEmpty(path) && Directory.Exists(path)) {
+                    path = Path.Combine(path, "bin", name);
                     if (File.Exists(path)) {
                         JuliaIsLocal = false;
                         return JuliaPath = path;
                     }
                 }
-
-                if (PlatformHelper.Is(Platform.Windows)) {
-                    // Julia on Windows is a hot mess.
-                    string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                    IEnumerable<string> all = Directory.EnumerateDirectories(localAppData);
-
-                    string localPrograms = Path.Combine(localAppData, "Programs");
-                    if (Directory.Exists(localPrograms))
-                        all = all.Concat(Directory.EnumerateDirectories(localPrograms));
-
-                    string localJulias = Path.Combine(localPrograms, "Julia");
-                    if (Directory.Exists(localJulias))
-                        all = all.Concat(Directory.EnumerateDirectories(localJulias));
-
-                    path = all
-                        .Where(p => Path.GetFileName(p).StartsWith("Julia-") || Path.GetFileName(p).StartsWith("Julia "))
-                        .OrderByDescending(p => Path.GetFileName(p.Substring(6)))
-                        .FirstOrDefault();
-
-                    if (!string.IsNullOrEmpty(path) && Directory.Exists(path)) {
-                        path = Path.Combine(path, "bin", name);
-                        if (File.Exists(path)) {
-                            JuliaIsLocal = false;
-                            return JuliaPath = path;
-                        }
-                    }
-                }
+#endif
             }
 
             path = Path.Combine(RootPath, "julia", "bin", name);

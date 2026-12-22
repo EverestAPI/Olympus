@@ -74,12 +74,16 @@ namespace Olympus {
 
         private static void StartNativeMiniInstaller(MiniInstallerBridge bridge) {
             string installerPath = Path.Combine(bridge.Root,
-                PlatformHelper.Is(Platform.Windows) ?
-                    (PlatformHelper.Is(Platform.Bits64) ? "MiniInstaller-win64.exe" : "MiniInstaller-win.exe") :
-                    PlatformHelper.Is(Platform.Linux) ? "MiniInstaller-linux" :
-                        PlatformHelper.Is(Platform.MacOS) ? "MiniInstaller-osx" :
-                            throw new Exception("Unknown OS platform")
-                );
+#if WIN32
+                (PlatformDetection.Architecture.HasFlag(ArchitectureKind.Bits64) ? "MiniInstaller-win64.exe" : "MiniInstaller-win.exe")
+#else
+#if !MACOS
+                "MiniInstaller-linux"
+#else
+                "MiniInstaller-osx"
+#endif
+#endif
+            );
 
             if (!File.Exists(installerPath))
                 throw new Exception("Couldn't find MiniInstaller executable");
@@ -88,18 +92,17 @@ namespace Olympus {
         }
 
         private static void StartLegacyMiniInstaller(MiniInstallerBridge bridge) {
-            if (PlatformHelper.Is(Platform.Windows)) {
-                StartMiniInstallerProcess(bridge, Path.Combine(bridge.Root, "MiniInstaller.exe"));
-                return;
-            }
+#if WIN32
+            StartMiniInstallerProcess(bridge, Path.Combine(bridge.Root, "MiniInstaller.exe"));
+#else
 
-            string monoKickstartPathFrom = Path.Combine(bridge.Root, PlatformHelper.Is(Platform.Bits64) ? "Celeste.bin.x86_64" : "Celeste.bin.x86");
-            string monoKickstartPathTo = Path.Combine(bridge.Root, PlatformHelper.Is(Platform.Bits64) ? "MiniInstaller.bin.x86_64" : "MiniInstaller.bin.x86");
-
-            if (PlatformHelper.Is(Platform.MacOS)) {
-                monoKickstartPathFrom = Path.Combine(bridge.Root, "..", "MacOS", "Celeste");
-                monoKickstartPathTo = Path.Combine(bridge.Root, "MiniInstaller.bin.osx");
-            }
+#if !MACOS
+            string monoKickstartPathFrom = Path.Combine(bridge.Root, PlatformDetection.Architecture.HasFlag(ArchitectureKind.Bits64) ? "Celeste.bin.x86_64" : "Celeste.bin.x86");
+            string monoKickstartPathTo = Path.Combine(bridge.Root, PlatformDetection.Architecture.HasFlag(ArchitectureKind.Bits64) ? "MiniInstaller.bin.x86_64" : "MiniInstaller.bin.x86");
+#else
+            string monoKickstartPathFrom = Path.Combine(bridge.Root, "..", "MacOS", "Celeste");
+            string monoKickstartPathTo = Path.Combine(bridge.Root, "MiniInstaller.bin.osx");
+#endif
 
             if (!File.Exists(monoKickstartPathTo)) {
                 if (!File.Exists(monoKickstartPathFrom)) {
@@ -111,6 +114,7 @@ namespace Olympus {
             }
 
             StartMiniInstallerProcess(bridge, monoKickstartPathTo);
+#endif
         }
 
         private static void StartMiniInstallerProcess(MiniInstallerBridge bridge, string installerPath) {

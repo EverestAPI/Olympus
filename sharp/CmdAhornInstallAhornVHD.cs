@@ -10,9 +10,12 @@ namespace Olympus {
         public override IEnumerator Run() {
             yield return Status("Preparing installation of Ahorn-VHD", false, "", false);
 
-            if (!PlatformHelper.Is(Platform.Windows | Platform.Bits64)) {
+#if WIN32
+            if (!PlatformDetection.Architecture.HasFlag(ArchitectureKind.Bits64)) {
+#endif
                 yield return Status("Unsupported platform.", 1f, "error", false);
-                throw new PlatformNotSupportedException($"Platform not supported: {PlatformHelper.Current}");
+                throw new PlatformNotSupportedException($"Platform not supported: {PlatformDetection.OS} {PlatformDetection.Architecture}");
+#if WIN32
             }
 
             string vhd = AhornHelper.VHDPath;
@@ -68,6 +71,7 @@ namespace Olympus {
             yield return Cmds.Get<CmdAhornMountAhornVHD>().Run();
 
             yield return Cmds.Get<CmdAhornInstallAhorn>().Run();
+#endif
         }
 
     }

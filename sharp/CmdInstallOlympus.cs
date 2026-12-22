@@ -1,4 +1,3 @@
-﻿using MonoMod.Utils;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -25,16 +24,15 @@ namespace Olympus {
                 }
             }
 
-            List<string> wanted;
-            if (PlatformHelper.Is(Platform.Windows)) {
-                wanted = new List<string>() { "update", "windows.update" };
-            } else if (PlatformHelper.Is(Platform.Linux)) {
-                wanted = new List<string>() { "update", "linux.update" };
-            } else if (PlatformHelper.Is(Platform.MacOS)) {
-                wanted = new List<string>() { "update", "macos.update" };
-            } else {
-                wanted = new List<string>() { "update" };
-            }
+#if WIN32
+            List<string> wanted = new List<string>() { "update", "windows.update" };
+#else
+#if !MACOS
+            List<string> wanted = new List<string>() { "update", "linux.update" };
+#else
+            List<string> wanted = new List<string>() { "update", "macos.update" };
+#endif
+#endif
 
             yield return Status("Filtering artifacts", false, "download", false);
             string[] names = artifacts.Value<JArray>("value").Cast<JObject>()
