@@ -10,3 +10,6 @@
 [submodule "src/xml2lua"]
 	path = src/xml2lua
 	url = https://github.com/manoelcampos/xml2lua.git
+[submodule "src/yaml"]
+	path = src/yaml
+	url = https://github.com/exosite/lua-yaml.git
