@@ -4,7 +4,6 @@ local config = require("config")
 
 local blurrer = {}
 
-
 function blurrer.drawBlurredCanvasContent(canvas, x, y, paddingL, paddingT, blurFade)
     love.graphics.clear(0, 0, 0, 0)
     love.graphics.setColor(blurFade, blurFade, blurFade, blurFade)
@@ -35,13 +34,20 @@ function blurrer.drawBlurredCanvas(orig, el, canvas, x, y, width, height, paddin
 
     love.graphics.setColor(1, 1, 1, 1)
 
-    el.blurEffect(blurrer.drawBlurredCanvasContent, canvas, x, y, paddingL, paddingT, math.sin(math.pi * blurFade * 0.5))
+    el.blurEffect(
+        blurrer.drawBlurredCanvasContent,
+        canvas,
+        x,
+        y,
+        paddingL,
+        paddingT,
+        math.sin(math.pi * blurFade * 0.5)
+    )
 
     love.graphics.pop()
 
     uiu.resetColor()
 end
-
 
 function blurrer.blur(el, cb)
     el.cacheForce = true
@@ -62,7 +68,6 @@ function blurrer.blur(el, cb)
             local time = self.blurTime
             if cb(el) then
                 time = math.min(1, time + dt * 2)
-
             else
                 time = math.max(0, time - dt * 8)
             end
@@ -91,17 +96,16 @@ function blurrer.blur(el, cb)
             end
         end,
 
-        __drawCachedCanvas = blurrer.drawBlurredCanvas
+        __drawCachedCanvas = blurrer.drawBlurredCanvas,
     })
 
     return el
 end
-
 
 return setmetatable(blurrer, {
     __call = function(self, cb)
         return function(el)
             self.blur(el, cb)
         end
-    end
+    end,
 })

@@ -1,4 +1,4 @@
-local log = require('logger')('conf')
+local log = require("logger")("conf")
 
 -- DON'T EVER UPDATE THESE FILES.
 local physfs = require("physfs_core")
@@ -22,20 +22,19 @@ if lfs.attributes("./sharp", "mode") == "directory" and lfs.attributes("./sharp.
         local C = ffi.C
 
         if ffi.os == "Windows" then
-            ffi.cdef[[
+            ffi.cdef([[
                 void* OpenProcess(int dwDesiredAccess, int bInheritHandle, int dwProcessId);
                 int WaitForSingleObject(void* hHandle, int dwMilliseconds);
                 int CloseHandle(void* hObject);
-            ]]
+            ]])
             local handle = C.OpenProcess(--[[SYNCHRONIZE]] 0x00100000, false, restarterPID)
             C.WaitForSingleObject(handle, 5000)
             C.CloseHandle(handle)
-
         else
-            ffi.cdef[[
+            ffi.cdef([[
                 int kill(int pid, int sig);
                 int usleep(int usec);
-            ]]
+            ]])
             for _ = 1, 50 do
                 if C.kill(restarterPID, 0) then
                     break
@@ -79,18 +78,16 @@ if not isSeparated then
         love.filesystem.load("conf.lua")()
         return
     end
-
 else
     if lfs.attributes("./olympus.old.love", "mode") == "file" then
         os.remove("./olympus.old.love")
     end
 end
 
-
 require("prethread")({
     meta = {
-        id = "main"
-    }
+        id = "main",
+    },
 })
 
 local fs = require("fs")
@@ -108,7 +105,7 @@ if love.system.getOS() == "Windows" and cwd ~= src then
     local ffi = require("ffi")
     local C = ffi.C
 
-    ffi.cdef[[
+    ffi.cdef([[
         int SetCurrentDirectoryW(wchar_t* lpPathName);
         int MultiByteToWideChar(
             unsigned int CodePage,
@@ -118,7 +115,7 @@ if love.system.getOS() == "Windows" and cwd ~= src then
             wchar_t* lpWideCharStr,
             int cchWideChar
         );
-    ]]
+    ]])
 
     -- CP_UTF8 = 65001
 
@@ -143,12 +140,13 @@ local storageDirAttrs = lfs.attributes(storageDir)
 if not storageDirAttrs then
     log.info("storageDir is missing - creating")
     log.debug(fs.mkdir(storageDir))
-
 elseif storageDirAttrs.mode == "file" then
     log.warning("storageDir is actually file - trying to delete")
     log.debug(os.remove(storageDir))
-
-elseif not storageDirAttrs.permissions:match("rwx......") and (love.system.getOS() == "Linux" or love.system.getOS() == "OS X") then
+elseif
+    not storageDirAttrs.permissions:match("rwx......")
+    and (love.system.getOS() == "Linux" or love.system.getOS() == "OS X")
+then
     log.warning("storageDir permissions are broken - trying to fix")
     log.debug(os.execute([["chmod" "u+rwx" "]] .. storageDir .. [["]]))
 end

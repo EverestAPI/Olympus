@@ -8,10 +8,8 @@ if physfsStatus then
     love.filesystem.createDirectoryUnsandboxed = physfs.mkdir
     love.filesystem.mountUnsandboxed = physfs.mount
     love.filesystem.isDirectoryUnsandboxed = physfs.isDirectory
-
 else
-    local function nop()
-    end
+    local function nop() end
 
     love.filesystem.createDirectoryUnsandboxed = nop
     love.filesystem.mountUnsandboxed = nop

@@ -1,4 +1,4 @@
-local log = require('logger')('fs')
+local log = require("logger")("fs")
 
 -- Based on filesystem.lua from Lönn
 -- TODO: Create a common repo for things shared between Lönn and Olympus?
@@ -13,8 +13,7 @@ require("love.filesystem")
 
 local fs = {}
 
-local function nop()
-end
+local function nop() end
 
 fs.remove = os.remove
 
@@ -48,7 +47,6 @@ if lfsStatus then
         local attrsStatus, attrs = pcall(lfs.attributes, path, "mode")
         return attrsStatus and attrs == "directory" and path
     end
-
 else
     fs.chdir = nop
     fs.dir = nop
@@ -63,19 +61,17 @@ end
 
 if physfsStatus then
     fs.dirSeparator = physfs.getDirSeparator()
-
 else
     fs.dirSeparator = "/"
-
 end
-
 
 function fs.getexe()
     return love.filesystem.getExecutablePath and love.filesystem.getExecutablePath()
 end
 
 function fs.getsrc()
-    local src = love.system.getOS() == "Windows" and fs.normalize(fs.getexe()) or fs.normalize(love.filesystem.getSource())
+    local src = love.system.getOS() == "Windows" and fs.normalize(fs.getexe())
+        or fs.normalize(love.filesystem.getSource())
     return src and (fs.isDirectory(src) and src or fs.dirname(src)) or fs.getcwd()
 end
 
@@ -107,7 +103,7 @@ end
 -- TODO: Sanitize parts with leading / trailing separator
 -- IE {"foo", "/bar/"} becomes "foo//bar", expected "foo/bar"
 function fs.joinpath(...)
-    local parts = {...}
+    local parts = { ... }
     local sep = fs.dirSeparator
     return table.concat(parts, sep)
 end
@@ -273,7 +269,6 @@ function fs.copyFromLove(mountPoint, output, folder)
                 fh:write(data)
                 fh:close()
             end
-
         elseif info.type == "directory" then
             fs.copyFromLove(mountPoint, output, path)
         end
@@ -305,19 +300,16 @@ function fs.getStorageDir(allowSharp)
     local userOS = love.system.getOS()
 
     if userOS == "Windows" then
-        local appdata = (allowSharp and sharp.initStatus) and sharp.getEnv("LocalAppdata"):result() or os.getenv("LocalAppData")
+        local appdata = (allowSharp and sharp.initStatus) and sharp.getEnv("LocalAppdata"):result()
+            or os.getenv("LocalAppData")
         return fs.joinpath(appdata, name)
-
     elseif userOS == "Linux" then
         return fs.joinpath(os.getenv("XDG_CONFIG_HOME") or fs.joinpath(os.getenv("HOME"), ".config"), name)
-
     elseif userOS == "OS X" then
         return fs.joinpath(os.getenv("HOME"), "Library", "Application Support", name)
-
     elseif userOS == "Android" then
         -- TODO - this isn't entirely accurate.
         return fs.joinpath("/data/data/org.love2d.android/files/save/", "olympus")
-
     elseif userOS == "iOS" then
         -- TODO
     end

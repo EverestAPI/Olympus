@@ -3,15 +3,14 @@ local sharp = require("sharp")
 local registry = {}
 
 function registry.getKeySharp(key)
-  return sharp._run("Win32RegGet", key)
+    return sharp._run("Win32RegGet", key)
 end
 registry.getKey = registry.getKeySharp
 
 function registry.setKeySharp(key, value)
-  return sharp._run("Win32RegSet", key, value)
+    return sharp._run("Win32RegSet", key, value)
 end
 registry.setKey = registry.setKeySharp
-
 
 -- Fuck LuaCOM. Besides the fact that it likes to not work at random, it also keeps main.exe alive.
 --[[

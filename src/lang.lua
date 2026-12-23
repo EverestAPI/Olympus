@@ -1,22 +1,21 @@
 local config = require("config")
-local log = require('logger')('lang')
-local utils = require('utils')
+local log = require("logger")("lang")
+local utils = require("utils")
 
 local langs = {
     en = require("lang/en"),
     fr = require("lang/fr"),
     zh = require("lang/zh"),
-    ko = require("lang/ko")
+    ko = require("lang/ko"),
 }
 
 local function get(key)
-    return langs[config.language].keys[key] or langs["en"].keys[key] or ('[' .. key .. ']')
+    return langs[config.language].keys[key] or langs["en"].keys[key] or ("[" .. key .. "]")
 end
 
 local function getCJKFontPriority()
     return langs[config.language].cjk_priority() or langs["en"].cjk_priority()
 end
-
 
 local function updateSharp()
     local sharp = require("sharp")
@@ -39,5 +38,5 @@ end
 return {
     get = get,
     updateSharp = updateSharp,
-    getCJKFontPriority = getCJKFontPriority
+    getCJKFontPriority = getCJKFontPriority,
 }

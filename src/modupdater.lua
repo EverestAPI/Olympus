@@ -25,7 +25,15 @@ function modupdater.updateAllMods(path, notify, mode, callback, showRecap)
         return
     end
 
-    local task = sharp.updateAllMods(path or config.installs[config.install].path, mode == "enabled", config.mirrorPreferences, config.apiMirror, config.language):result()
+    local task = sharp
+        .updateAllMods(
+            path or config.installs[config.install].path,
+            mode == "enabled",
+            config.mirrorPreferences,
+            config.apiMirror,
+            config.language
+        )
+        :result()
 
     local alertMessage = alert({
         title = mode == "enabled" and lang.get("updating_enabled_mods") or lang.get("updating_all_mods"),
@@ -33,10 +41,10 @@ function modupdater.updateAllMods(path, notify, mode, callback, showRecap)
             uie.row({
                 uie.spinner():with({
                     width = 16,
-                    height = 16
+                    height = 16,
                 }),
-                uie.label(lang.get("please_wait")):as("loadingMessage")
-            })
+                uie.label(lang.get("please_wait")):as("loadingMessage"),
+            }),
         }):with(uiu.fillWidth),
         buttons = {
             {
@@ -45,19 +53,20 @@ function modupdater.updateAllMods(path, notify, mode, callback, showRecap)
                     sharp.free(task)
                     callback()
                     container:close()
-                end
-            }
+                end,
+            },
         },
         init = function(container)
             container:findChild("box"):with({
-                width = 600, height = 120
+                width = 600,
+                height = 120,
             })
             container:findChild("buttons"):with(uiu.bottombound)
-        end
+        end,
     })
 
     alertMessage:findChild("bg"):hook({
-        onClick = function() end
+        onClick = function() end,
     })
 
     threader.routine(function()
@@ -81,12 +90,12 @@ function modupdater.updateAllMods(path, notify, mode, callback, showRecap)
                 alert({
                     body = uie.scrollbox(uie.label(lastStatusLine))
                         :with(uiu.hook({
-                            calcSize = function (orig, self, width, height)
+                            calcSize = function(orig, self, width, height)
                                 uie.group.calcSize(self)
-                            end
+                            end,
                         }))
                         :with({ maxHeight = 300 }),
-                    buttons = {{ lang.get("ok") }}
+                    buttons = { { lang.get("ok") } },
                 })
             end
         elseif status[1] ~= "interrupted" then
@@ -96,36 +105,35 @@ function modupdater.updateAllMods(path, notify, mode, callback, showRecap)
                     function(container)
                         modupdater.updateAllMods(path, notify, origMode, origCallback)
                         container:close()
-                    end
+                    end,
                 },
                 {
                     lang.get("open_logs_folder"),
                     function(container)
                         utils.openFile(fs.getStorageDir())
-                    end
+                    end,
                 },
                 {
                     willRunGame and lang.get("run_anyway") or lang.get("cancel"),
                     function(container)
                         callback()
                         container:close()
-                    end
-                }
+                    end,
+                },
             }
 
             if willRunGame then
-                table.insert(buttons,
-                {
+                table.insert(buttons, {
                     lang.get("cancel"),
                     function(container)
                         container:close()
-                    end
+                    end,
                 })
             end
 
             alert({
                 body = lang.get("an_error_occurred_while_updating_your_mo"),
-                buttons = buttons
+                buttons = buttons,
             })
         end
     end)

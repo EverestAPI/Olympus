@@ -20,7 +20,6 @@ local changeHandler
 --   queued / paused / downloading -> canceled
 --   downloading -> failed
 
-
 local function emit()
     if changeHandler then
         local ok, err = pcall(changeHandler)
@@ -30,11 +29,9 @@ local function emit()
     end
 end
 
-
 function downloadqueue.setChangeHandler(cb)
     changeHandler = cb
 end
-
 
 function downloadqueue.getTasks()
     return tasks
@@ -80,7 +77,6 @@ function downloadqueue.getFinishedCount()
     return count
 end
 
-
 local function deriveName(url)
     if type(url) ~= "string" then
         return ""
@@ -103,7 +99,6 @@ local function deriveName(url)
     end
     return url
 end
-
 
 -- Enqueues a new mod download.
 -- opts: { name = display name, autoclose = quit when it has finished,
@@ -131,7 +126,6 @@ function downloadqueue.enqueue(url, mirrorName, opts)
     return task
 end
 
-
 -- Safely fires one of the per-task callbacks. The callback receives the task.
 local function notifyCallback(cb, task)
     if not cb then
@@ -143,7 +137,6 @@ local function notifyCallback(cb, task)
     end
 end
 
-
 local function nextQueuedTask()
     for i = 1, #tasks do
         if tasks[i].state == "queued" then
@@ -152,7 +145,6 @@ local function nextQueuedTask()
     end
     return nil
 end
-
 
 function downloadqueue.ensureRunning()
     if running then
@@ -163,7 +155,6 @@ function downloadqueue.ensureRunning()
         downloadqueue.pump()
     end)
 end
-
 
 -- Single pump which processes one task at a time in the background.
 function downloadqueue.pump()
@@ -193,7 +184,6 @@ function downloadqueue.pump()
         log.error("downloadqueue.pump died:", err)
     end
 end
-
 
 -- Runs the actual download for one task. Executed inside a threader.routine.
 function downloadqueue.processTask(task)
@@ -255,7 +245,6 @@ function downloadqueue.processTask(task)
             task.interruptRequest = nil
             emit()
             return
-
         elseif task.interruptRequest == "cancel" then
             sharp.free(sharpTask):result()
             task.sharpTask = false
@@ -327,7 +316,6 @@ function downloadqueue.processTask(task)
     end
 end
 
-
 function downloadqueue.pause(task)
     if task.state == "queued" then
         task.state = "paused"
@@ -381,6 +369,5 @@ function downloadqueue.clearFinished()
         emit()
     end
 end
-
 
 return downloadqueue

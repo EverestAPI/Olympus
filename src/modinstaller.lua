@@ -1,4 +1,4 @@
-local log = require('logger')('modinstaller')
+local log = require("logger")("modinstaller")
 
 local ui, uiu, uie = require("ui").quick()
 local utils = require("utils")
@@ -15,18 +15,20 @@ local downloadqueue = require("downloadqueue")
 
 local modinstaller = {}
 
-
 function modinstaller.register()
     local userOS = love.system.getOS()
 
     if userOS == "Windows" then
         local exepath = love.filesystem.getSource()
-        if (exepath:match(".exe$") and
-            registry.setKey([[HKCU\Software\Classes\Everest\]], "URL:Everest") and
-            registry.setKey([[HKCU\Software\Classes\Everest\URL Protocol]], "") and
-            registry.setKey([[HKCU\Software\Classes\Everest\shell\open\command\]], string.format([["%s" "%%1"]], exepath)))
-            then
-
+        if
+            exepath:match(".exe$")
+            and registry.setKey([[HKCU\Software\Classes\Everest\]], "URL:Everest")
+            and registry.setKey([[HKCU\Software\Classes\Everest\URL Protocol]], "")
+            and registry.setKey(
+                [[HKCU\Software\Classes\Everest\shell\open\command\]],
+                string.format([["%s" "%%1"]], exepath)
+            )
+        then
             -- While we're here, might as well register the application properly.
             log.debug("updating installed application listing")
             sharp.win32AppAdd(exepath, utils.trim(utils.load("version.txt") or "?"))
@@ -40,10 +42,8 @@ function modinstaller.register()
 
             return true
         end
-
     elseif userOS == "OS X" then
         return false
-
     elseif userOS == "Linux" then
         if fs.isFile("/.flatpak-info") or os.getenv("OLYMPUS_SKIP_SCHEME_HANDLER_CHECK") == "1" then
             return false
@@ -59,7 +59,6 @@ function modinstaller.register()
         return false
     end
 end
-
 
 -- === Dependency download / enable handling ===
 --
@@ -86,7 +85,6 @@ local function isDependencyQueued(depName)
     end
     return false
 end
-
 
 local scheduleDependencyResolution
 
@@ -120,12 +118,22 @@ local function resolveDependencies(root, modName)
                 elseif url == nil then
                     log.debug("Dependency", depName, "of", modName, "was not found in the database, skipping")
                 else
-                    log.info("downloading dependency", depName, "of", modName, "(url:", url, ", mirror name:", mirrorName, ")")
+                    log.info(
+                        "downloading dependency",
+                        depName,
+                        "of",
+                        modName,
+                        "(url:",
+                        url,
+                        ", mirror name:",
+                        mirrorName,
+                        ")"
+                    )
                     downloadqueue.enqueue(url, mirrorName, {
                         name = depName,
                         onSuccess = function()
                             scheduleDependencyResolution(root, depName)
-                        end
+                        end,
                     })
                     modependencies.flushCachedMods()
                 end
@@ -147,7 +155,6 @@ local function resolveDependencies(root, modName)
     end
 end
 
-
 scheduleDependencyResolution = function(root, modName)
     resolveQueue[#resolveQueue + 1] = { root = root, modName = modName }
     log.info("Scheduled mod dependency resolution for", modName)
@@ -158,16 +165,25 @@ scheduleDependencyResolution = function(root, modName)
     log.debug("Running dependency resolution routine")
     resolving = true
 
-    local loading = uie.paneled.row({
-        uie.label(lang.get(config.autoEnableDependencies == "download" and "downloading_dependencies" or "downloading_and_enabling_dependencies")),
-        uie.spinner():with({
-            width = 16,
-            height = 16
+    local loading = uie.paneled
+        .row({
+            uie.label(
+                lang.get(
+                    config.autoEnableDependencies == "download" and "downloading_dependencies"
+                        or "downloading_and_enabling_dependencies"
+                )
+            ),
+            uie.spinner():with({
+                width = 16,
+                height = 16,
+            }),
         })
-    }):with({
-        clip = false,
-        cacheable = false
-    }):with(uiu.bottombound(16)):with(uiu.rightbound(16))
+        :with({
+            clip = false,
+            cacheable = false,
+        })
+        :with(uiu.bottombound(16))
+        :with(uiu.rightbound(16))
     ui.root:addChild(loading)
 
     threader.routine(function()
@@ -185,7 +201,6 @@ scheduleDependencyResolution = function(root, modName)
         modependencies.flushCachedMods()
     end)
 end
-
 
 -- Queues a mod download in the background, so the UI can stay responsive.
 -- The cb and autoclose parameters are kept for backwards compatibility with
@@ -217,11 +232,13 @@ function modinstaller.install(modurl, mirrorName, cb, autoclose, modname)
                     log.warning("failed to schedule dependency resolution of", modName, ":", tostring(err))
                 end
             else
-                log.warning("couldn't determine the name of the installed mod, skipping dependency handling:", task.status)
+                log.warning(
+                    "couldn't determine the name of the installed mod, skipping dependency handling:",
+                    task.status
+                )
             end
-        end
+        end,
     })
 end
-
 
 return modinstaller

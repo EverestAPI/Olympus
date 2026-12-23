@@ -3,19 +3,17 @@ local uiStatus, ui = pcall(require, "ui")
 
 local shaper = {}
 
-
 shaper.canvasOffset = 128
 shaper.canvas = love.graphics.newCanvas(512, 512)
 
 function shaper.tonumbers(...)
-    local input = {...}
+    local input = { ... }
     local output = {}
     for i = 1, #input do
         output[i] = tonumber(input[i])
     end
     return table.unpack(output)
 end
-
 
 function shaper.find(list, x, dir)
     local min = 0
@@ -34,7 +32,6 @@ function shaper.find(list, x, dir)
     end
     return min + 1
 end
-
 
 function shaper.drawTextDebug(r, g, b, a, x, y, text)
     local font = ui and ui.fontDebug or nil
@@ -58,7 +55,6 @@ function shaper.drawTextDebug(r, g, b, a, x, y, text)
     love.graphics.print(text, font, pos)
 end
 
-
 function shaper.drawSegment(seg, xo, yo, from, to)
     if not from then
         from = 0
@@ -70,7 +66,6 @@ function shaper.drawSegment(seg, xo, yo, from, to)
         from = -from
         to = -to
         ease = false
-
     elseif seg.from then
         local segFrom = seg.from
         local segTo = seg.to
@@ -147,14 +142,12 @@ function shaper.drawSegment(seg, xo, yo, from, to)
             end
             pADrawn = true
             x, y = xA, yA
-
         elseif piB <= join + 1 then
             if pBDrawn then
                 goto next
             end
             pBDrawn = true
             x, y = xB, yB
-
         else
             x, y = seg.path[join * 2 + 1], seg.path[join * 2 + 2]
         end
@@ -171,7 +164,6 @@ function shaper.drawSegment(seg, xo, yo, from, to)
 
         ::next::
     end
-
 
     love.graphics.setLineWidth(12)
 
@@ -190,7 +182,6 @@ function shaper.drawSegment(seg, xo, yo, from, to)
 
     love.graphics.line(sub)
 
-
     love.graphics.pop()
 
     love.graphics.setCanvas(canvasPrev)
@@ -203,7 +194,6 @@ function shaper.drawSegment(seg, xo, yo, from, to)
     love.graphics.draw(shaper.canvas, xo - shaper.canvasOffset, yo - shaper.canvasOffset)
     love.graphics.setBlendMode("alpha", "alphamultiply")
 end
-
 
 function shaper.drawSegmentDebug(seg, xo, yo)
     love.graphics.push()
@@ -233,9 +223,16 @@ function shaper.drawSegmentDebug(seg, xo, yo)
 
     love.graphics.pop()
 
-    shaper.drawTextDebug(1, 1, 1, 1, xo + seg.path[1], yo + seg.path[2], seg.name or (tostring(seg.path[1]) .. ", " .. tostring(seg.path[2])))
+    shaper.drawTextDebug(
+        1,
+        1,
+        1,
+        1,
+        xo + seg.path[1],
+        yo + seg.path[2],
+        seg.name or (tostring(seg.path[1]) .. ", " .. tostring(seg.path[2]))
+    )
 end
-
 
 function shaper.drawShape(shape, xo, yo, from, to)
     if not from then
@@ -252,7 +249,6 @@ function shaper.drawShape(shape, xo, yo, from, to)
         shape[i]:draw(xo, yo, from, to)
     end
 end
-
 
 function shaper.drawShapeDebug(shape, xo, yo)
     love.graphics.push()
@@ -271,7 +267,6 @@ function shaper.drawShapeDebug(shape, xo, yo)
     end
 end
 
-
 function shaper.parsePath(data)
     local path = { 0, 0 }
     local lengths = {}
@@ -286,7 +281,7 @@ function shaper.parsePath(data)
 
     local function get(pattern)
         pattern = "^(" .. pattern .. ")"
-        local rv = {data:match(pattern, pos)}
+        local rv = { data:match(pattern, pos) }
         if rv[1] then
             pos = pos + #rv[1]
             if rv[2] then
@@ -322,7 +317,13 @@ function shaper.parsePath(data)
 
     local function join()
         if joins[#joins - 1] ~= x or joins[#joins] ~= y then
-            joins[#joins + 1] = (#path - 1 --[[jump to first coord]] - 1 --[[lua off by one]]) / 2 - 1
+            joins[#joins + 1] = (
+                #path
+                - 1 --[[jump to first coord]]
+                - 1 --[[lua off by one]]
+            )
+                    / 2
+                - 1
         end
     end
 
@@ -337,18 +338,15 @@ function shaper.parsePath(data)
             path[1] = x
             path[2] = y
             join()
-
         elseif cmd == "L" then
             join()
             line(getXY())
             join()
-
         elseif cmd == "A" then
             local rx, ry, angle, isBig, isSweepPositive, x2, y2 = getXY(7)
 
             if rx == 0 and ry == 0 then
                 line(x2, y2)
-
             else
                 -- Based off of https://github.com/vvvv/SVG/blob/master/Source/Paths/SvgArcSegment.cs
 
@@ -382,7 +380,6 @@ function shaper.parsePath(data)
                     rx = rx * s
                     ry = ry * s
                     root = 0
-
                 else
                     local f
                     if (isBig and isSweepPositive) or (not isBig and not isSweepPositive) then
@@ -400,7 +397,12 @@ function shaper.parsePath(data)
                 local cy = sinPhi * cxdash + cosPhi * cydash + (y + y2) / 2
 
                 local theta1 = calcVectorAngle(1, 0, (x1dash - cxdash) / rx, (y1dash - cydash) / ry)
-                local dtheta = calcVectorAngle((x1dash - cxdash) / rx, (y1dash - cydash) / ry, (-x1dash - cxdash) / rx, (-y1dash - cydash) / ry)
+                local dtheta = calcVectorAngle(
+                    (x1dash - cxdash) / rx,
+                    (y1dash - cydash) / ry,
+                    (-x1dash - cxdash) / rx,
+                    (-y1dash - cydash) / ry
+                )
 
                 if not isSweepPositive and dtheta > 0 then
                     dtheta = dtheta - 2 * math.pi
@@ -430,7 +432,16 @@ function shaper.parsePath(data)
                     local dxe = t * (cosPhi * rx * sinTheta2 + sinPhi * ry * cosTheta2)
                     local dye = t * (sinPhi * rx * sinTheta2 - cosPhi * ry * cosTheta2)
 
-                    local bezier = love.math.newBezierCurve(startX, startY, (startX + dx1), (startY + dy1), (endpointX + dxe), (endpointY + dye), endpointX, endpointY)
+                    local bezier = love.math.newBezierCurve(
+                        startX,
+                        startY,
+                        (startX + dx1),
+                        (startY + dy1),
+                        (endpointX + dxe),
+                        (endpointY + dye),
+                        endpointX,
+                        endpointY
+                    )
                     local curve = bezier:render()
                     bezier:release()
 
@@ -450,7 +461,6 @@ function shaper.parsePath(data)
         end
     end
 
-
     local procs = {}
     local procpos = 0
     x, y = path[1], path[2]
@@ -466,10 +476,9 @@ function shaper.parsePath(data)
         lengths = lengths,
         joins = joins,
         length = length,
-        procs = procs
+        procs = procs,
     }
 end
-
 
 function shaper.load(path)
     local shape = {}
@@ -507,6 +516,5 @@ function shaper.load(path)
 
     return shape
 end
-
 
 return shaper

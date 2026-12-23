@@ -1,4 +1,4 @@
-local log = require('logger')('main')
+local log = require("logger")("main")
 
 local debugging
 local debuggingSharp
@@ -71,7 +71,6 @@ local function logDump()
     end
 end
 
-
 local function askExit()
     alert({
         body = lang.get("do_you_want_to_close_olympus"),
@@ -80,18 +79,16 @@ local function askExit()
                 lang.get("yes"),
                 function()
                     love.event.quit()
-                end
+                end,
             },
-            { lang.get("no") }
-        }
+            { lang.get("no") },
+        },
     })
 end
-
 
 local function back()
     if #alert.root.children > 0 then
         alert.root.children[#alert.root.children]:close(false)
-
     elseif not scener.locked then
         if #scener.stack > 0 then
             scener.pop()
@@ -178,8 +175,7 @@ function makeFontWithFallbacks(withRenogare, size)
     table.insert(fonts, 2, "data/fonts/NotoSans-Regular.ttf")
 
     if withRenogare then
-        local renogareFont = config and config.language == "ko"
-            and "data/fonts/Renogare_KR.ttf"
+        local renogareFont = config and config.language == "ko" and "data/fonts/Renogare_KR.ttf"
             or "data/fonts/Renogare-Regular.otf"
         table.insert(fonts, 1, renogareFont)
     end
@@ -220,17 +216,13 @@ function love.load(args)
                     local ffi = require("ffix")
                 end
             end
-
         elseif arg == "--debug-sharp" then
             debuggingSharp = true
-
         elseif arg == "--profile" then
             profile = profile or require("profile")
-
         elseif arg == "--repl" then
             debug.debug()
             love.event.quit()
-
         else
             arg = arg:match("^[Ee]verest:(.*)")
             if arg then
@@ -247,16 +239,26 @@ function love.load(args)
     sharp = require("sharp")
     local sharpStatus, sharpError = pcall(sharp.init, debugging or debuggingSharp, debuggingSharp)
     if not sharpStatus then
-        love.window.showMessageBox(lang.get("olympus_sharp_startup_error"), lang.get("failed_loading_olympus_sharp") .. tostring(sharpError), "error")
+        love.window.showMessageBox(
+            lang.get("olympus_sharp_startup_error"),
+            lang.get("failed_loading_olympus_sharp") .. tostring(sharpError),
+            "error"
+        )
     else
         threader.routine(function()
             sharp.getModIdToNameMap(fs.joinpath(fs.getStorageDir(), "cached-mod-ids-to-names.json"), config.apiMirror)
         end)
         threader.routine(function()
-            sharp.getModIdToCategoryMap(fs.joinpath(fs.getStorageDir(), "cached-mod-ids-to-categories.json"), config.apiMirror)
+            sharp.getModIdToCategoryMap(
+                fs.joinpath(fs.getStorageDir(), "cached-mod-ids-to-categories.json"),
+                config.apiMirror
+            )
         end)
         threader.routine(function()
-            sharp.getModIdToDescriptionMap(fs.joinpath(fs.getStorageDir(), "cached-mod-ids-to-descriptions.json"), config.apiMirror)
+            sharp.getModIdToDescriptionMap(
+                fs.joinpath(fs.getStorageDir(), "cached-mod-ids-to-descriptions.json"),
+                config.apiMirror
+            )
         end)
     end
 
@@ -270,7 +272,7 @@ function love.load(args)
     logChannel = love.thread.getChannel("olympusLog")
     logFile = io.open(fs.joinpath(fs.getStorageDir(false), "log.txt"), "w+")
 
-    love.version = {love.getVersion()}
+    love.version = { love.getVersion() }
     love.versionStr = table.concat(love.version, ".")
     log.debug("love2d version", love.versionStr)
 
@@ -304,94 +306,112 @@ function love.load(args)
     notify = require("notify")
     themer = require("themer")
 
-    themer.apply((config.theme == "default" or not config.theme) and themer.default or utils.loadJSON("data/themes/" .. config.theme .. ".json"))
+    themer.apply(
+        (config.theme == "default" or not config.theme) and themer.default
+            or utils.loadJSON("data/themes/" .. config.theme .. ".json")
+    )
 
     local root = uie.column({
         require("background")(),
 
-        config.csd and uie.titlebar(uie.image("titlebar"), true):with({
-            style = {
-                focusedBG = { 0.4, 0.4, 0.4, 0.05 },
-                unfocusedBG = { 0.2, 0.2, 0.2, 0.1 }
-            },
-            onDrag = uiu.nop,
-            root = true
-        }):with(function(bar)
-            bar._close:with({
-                cb = love.event.quit,
-                height = 7
+        config.csd and uie.titlebar(uie.image("titlebar"), true)
+            :with({
+                style = {
+                    focusedBG = { 0.4, 0.4, 0.4, 0.05 },
+                    unfocusedBG = { 0.2, 0.2, 0.2, 0.1 },
+                },
+                onDrag = uiu.nop,
+                root = true,
             })
-        end):as("titlebar"),
+            :with(function(bar)
+                bar._close:with({
+                    cb = love.event.quit,
+                    height = 7,
+                })
+            end)
+            :as("titlebar"),
 
         uie.group({
-            uie.label(utils.load("version.txt") or "?"):with({
-                style = {
-                    color = { 1, 1, 1, 0.2 }
-                },
-                y = -24
-            }):with(uiu.rightbound(4)),
+            uie.label(utils.load("version.txt") or "?")
+                :with({
+                    style = {
+                        color = { 1, 1, 1, 0.2 },
+                    },
+                    y = -24,
+                })
+                :with(uiu.rightbound(4)),
 
             uie.group({
 
                 -- Filled dynamically.
+            })
+                :with(uiu.fill)
+                :with(blurrer(function()
+                    return alert.count > 0
+                end))
+                :as("wrapper"),
 
-            }):with(uiu.fill):with(blurrer(function()
-                return alert.count > 0
-            end)):as("wrapper"),
-
-            uie.group({
-            }):with({
-                clip = false,
-                cacheable = false
-            }):with(uiu.fill):as("alertroot"),
-
-            uie.group({
-            }):with({
-                clip = false,
-                cacheable = false
-            }):with(uiu.fill):as("notifyroot"),
-
-
-
-            uie.window("debug",
-                uie.label("", ui.fontMono):with({
-                    style = {
-                        color = { 0.9, 0.9, 0.9, 1 }
-                    },
-
-                    interactive = 1,
+            uie.group({})
+                :with({
+                    clip = false,
                     cacheable = false,
+                })
+                :with(uiu.fill)
+                :as("alertroot"),
 
-                    onPress = function(self, ...)
-                        self.parent.titlebar:onPress(...)
-                    end,
+            uie.group({})
+                :with({
+                    clip = false,
+                    cacheable = false,
+                })
+                :with(uiu.fill)
+                :as("notifyroot"),
 
-                    onRelease = function(self, ...)
-                        self.parent.titlebar:onRelease(...)
-                    end,
+            uie.window(
+                "debug",
+                uie.label("", ui.fontMono)
+                    :with({
+                        style = {
+                            color = { 0.9, 0.9, 0.9, 1 },
+                        },
 
-                    onDrag = function(self, ...)
-                        self.parent.titlebar:onDrag(...)
-                    end
-                }):as("debug")
-            ):with({
-                style = {
-                    bg = { 0.02, 0.02, 0.02, 0.96 },
-                    padding = 8
-                },
-                visible = profile ~= nil,
-                interactive = profile ~= nil and 1 or -1,
-                cacheable = false,
-                clip = false
-            }):with(function(el)
-                table.remove(el.children, 1).parent = el
-            end),
+                        interactive = 1,
+                        cacheable = false,
 
-            uie.window("log",
+                        onPress = function(self, ...)
+                            self.parent.titlebar:onPress(...)
+                        end,
+
+                        onRelease = function(self, ...)
+                            self.parent.titlebar:onRelease(...)
+                        end,
+
+                        onDrag = function(self, ...)
+                            self.parent.titlebar:onDrag(...)
+                        end,
+                    })
+                    :as("debug")
+            )
+                :with({
+                    style = {
+                        bg = { 0.02, 0.02, 0.02, 0.96 },
+                        padding = 8,
+                    },
+                    visible = profile ~= nil,
+                    interactive = profile ~= nil and 1 or -1,
+                    cacheable = false,
+                    clip = false,
+                })
+                :with(function(el)
+                    table.remove(el.children, 1).parent = el
+                end),
+
+            uie.window(
+                "log",
                 uie.column({
 
-                    uie.scrollbox(
-                        uie.column({}):with({
+                    uie.scrollbox(uie.column({})
+                        :with({
                             clip = false,
                             cacheable = false,
 
@@ -409,8 +429,9 @@ function love.load(args)
 
                             onDrag = function(self, ...)
                                 logWindow.titlebar:onDrag(...)
-                            end
-                        }):hook({
+                            end,
+                        })
+                        :hook({
                             layoutLateLazy = function(orig, self)
                                 self:layoutLate()
                             end,
@@ -420,9 +441,11 @@ function love.load(args)
                                 if self.locked then
                                     self.y = self.parent.height - self.height
                                 end
-                            end
-                        }):as("log")
-                    ):with(uiu.fillWidth):with(uiu.fillHeight(true)),
+                            end,
+                        })
+                        :as("log"))
+                        :with(uiu.fillWidth)
+                        :with(uiu.fillHeight(true)),
 
                     uie.row({
                         uie.button("Unlock scroll", function(self)
@@ -438,41 +461,51 @@ function love.load(args)
                         uie.button("Clear", function()
                             logList.children = {}
                             logList:reflow()
-                        end):with(uiu.fillWidth(true))
-                    }):with({
-                        clip = false
-                    }):with(uiu.fillWidth):with(uiu.bottombound)
-
+                        end):with(uiu.fillWidth(true)),
+                    })
+                        :with({
+                            clip = false,
+                        })
+                        :with(uiu.fillWidth)
+                        :with(uiu.bottombound),
                 }):with(uiu.fill)
-            ):with({
-                style = {
-                    bg = { 0.02, 0.02, 0.02, 0.96 },
-                    padding = 8
-                },
-                width = 800,
-                height = 500,
-                visible = false,
-                interactive = -1
-            }):with(function(el)
-                table.remove(el.children, 1).parent = el
-            end):as("logWindow"),
+            )
+                :with({
+                    style = {
+                        bg = { 0.02, 0.02, 0.02, 0.96 },
+                        padding = 8,
+                    },
+                    width = 800,
+                    height = 500,
+                    visible = false,
+                    interactive = -1,
+                })
+                :with(function(el)
+                    table.remove(el.children, 1).parent = el
+                end)
+                :as("logWindow"),
 
-            require("tooltip").getTooltipWindow()
-        }):with({
-            style = {
-                spacing = 0
-            },
-            clip = false,
-            cacheable = false
-        }):with(uiu.fillWidth):with(uiu.fillHeight(true)):with(uiu.at(0, 29)):as("main"),
+            require("tooltip").getTooltipWindow(),
+        })
+            :with({
+                style = {
+                    spacing = 0,
+                },
+                clip = false,
+                cacheable = false,
+            })
+            :with(uiu.fillWidth)
+            :with(uiu.fillHeight(true))
+            :with(uiu.at(0, 29))
+            :as("main"),
 
         uie.topbar({}):as("pathbar"),
     }):with({
         style = {
-            spacing = 0
+            spacing = 0,
         },
         clip = false,
-        cacheable = false
+        cacheable = false,
     })
 
     debugLabel = root:findChild("debug")
@@ -499,8 +532,12 @@ function love.load(args)
             end
             ui._realWidth = getWidthOrig()
             ui._realHeight = getHeightOrig()
-            love.graphics.getWidth = function() return vw end
-            love.graphics.getHeight = function() return vh end
+            love.graphics.getWidth = function()
+                return vw
+            end
+            love.graphics.getHeight = function()
+                return vh
+            end
             love.mouse.getPosition = function()
                 local x, y = getMousePosOrig()
                 return x / uiScale, y / uiScale
@@ -550,7 +587,13 @@ function love.load(args)
             ]==]
 
             -- Shamelessly based off of how FNA force-repaints the window on resize.
-            if userOS == "Windows" and threader.unsafe == 0 and _love_runStep and event[0].type == 0x200 and event[0].window.event == 3 then -- SDL_WINDOWEVENT and SDL_WINDOWEVENT_EXPOSED
+            if
+                userOS == "Windows"
+                and threader.unsafe == 0
+                and _love_runStep
+                and event[0].type == 0x200
+                and event[0].window.event == 3
+            then -- SDL_WINDOWEVENT and SDL_WINDOWEVENT_EXPOSED
                 pcall(_love_runStep)
                 love.graphics = nil -- Don't redraw, we've already redrawn.
                 return 0
@@ -629,37 +672,42 @@ function love.load(args)
 
     function scener.onChange(prev, next)
         wrapper.children = {
-            next.root:with({
-                style = {
-                    bg = {},
-                    padding = next.root._fullroot and 0 or 16
-                },
+            next.root
+                :with({
+                    style = {
+                        bg = {},
+                        padding = next.root._fullroot and 0 or 16,
+                    },
 
-                cacheable = false,
-                clip = false,
-            }):with(uiu.fill)
+                    cacheable = false,
+                    clip = false,
+                })
+                :with(uiu.fill),
         }
 
         wrapper:reflow()
 
         local items = {
 
-            { uie.icon("back"):with({ scale = 21 / 256 }),
+            {
+                uie.icon("back"):with({ scale = 21 / 256 }),
                 function()
                     if #scener.stack > 0 then
                         scener.pop()
                     else
                         askExit()
                     end
-                end
-            }
-
+                end,
+            },
         }
 
         for i = 1, #scener.stack do
-            items[i + 1] = { scener.stack[i].name, function()
-                scener.pop(#scener.stack - i + 1)
-            end }
+            items[i + 1] = {
+                scener.stack[i].name,
+                function()
+                    scener.pop(#scener.stack - i + 1)
+                end,
+            }
         end
 
         items[#scener.stack + 2] = { next.name }
@@ -693,26 +741,34 @@ function love.load(args)
 
     if protocolArg then
         require("updater").check(not require("protocol")(protocolArg, config.closeAfterOneClickInstall == "enabled"))
-
     else
         require("updater").check(true)
     end
 
-    if userOS == "OS X" and love.versionSDL and love.versionSDL.major == 2 and love.versionSDL.minor == 0 and love.versionSDL.patch < 12 then
+    if
+        userOS == "OS X"
+        and love.versionSDL
+        and love.versionSDL.major == 2
+        and love.versionSDL.minor == 0
+        and love.versionSDL.patch < 12
+    then
         alert({
             body = lang.get("the_olympus_app_is_out_of_date_sometimes"),
             buttons = {
-                { lang.get("open_everest_website"), function(container)
-                    container:close(lang.get("ok"))
-                    scener.set("installer")
-                    utils.openURL("https://everestapi.github.io/"):calls(function()
-                        threader.routine(function()
-                            threader.sleep(1)
-                            love.event.quit()
+                {
+                    lang.get("open_everest_website"),
+                    function(container)
+                        container:close(lang.get("ok"))
+                        scener.set("installer")
+                        utils.openURL("https://everestapi.github.io/"):calls(function()
+                            threader.routine(function()
+                                threader.sleep(1)
+                                love.event.quit()
+                            end)
                         end)
-                    end)
-                end }
-            }
+                    end,
+                },
+            },
         })
     end
 
@@ -722,12 +778,15 @@ function love.load(args)
         alert({
             body = lang.get("olympus_is_not_completely_up_to_date_you"),
             buttons = {
-                { lang.get("open_everest_website"), function(container)
-                    container:close(lang.get("ok"))
-                    utils.openURL("https://everestapi.github.io/#olympus")
-                end },
-                { lang.get("close") }
-            }
+                {
+                    lang.get("open_everest_website"),
+                    function(container)
+                        container:close(lang.get("ok"))
+                        utils.openURL("https://everestapi.github.io/#olympus")
+                    end,
+                },
+                { lang.get("close") },
+            },
         })
     end
 
@@ -750,49 +809,111 @@ function love.update(dt)
         if profile then
             profile.frame = (profile.frame or 0) + 1
             if profile.frame % 500 == 0 then
-                debugLabel.text =
-                    "FPS: " .. love.timer.getFPS() ..
-                    profile.report(20)
+                debugLabel.text = "FPS: " .. love.timer.getFPS() .. profile.report(20)
                 profile.reset()
             end
 
             profile.start()
-
         elseif debugLabel.parent.visible then
             if debugDetailed then
-                debugLabel.text =
-                    "FPS: " .. love.timer.getFPS() .. (canvas and " throttled" or "") .. "\n" ..
-                    "hovering: " .. tostring(ui.hovering) .. "\n" ..
-                    "dragging: " .. tostring(ui.dragging) .. "\n" ..
-                    "focusing: " .. tostring(ui.focusing) .. "\n" ..
-                    "debug: " .. tostring(lldb ~= nil) .. "\n" ..
-                    "debugDraw: " .. tostring(ui.debug.draw) .. "\n" ..
+                local text1 = "FPS: "
+                    .. love.timer.getFPS()
+                    .. (canvas and " throttled" or "")
+                    .. "\n"
+                    .. "hovering: "
+                    .. tostring(ui.hovering)
+                    .. "\n"
+                    .. "dragging: "
+                    .. tostring(ui.dragging)
+                    .. "\n"
+                    .. "focusing: "
+                    .. tostring(ui.focusing)
+                    .. "\n"
+                    .. "debug: "
+                    .. tostring(lldb ~= nil)
+                    .. "\n"
+                    .. "debugDraw: "
+                    .. tostring(ui.debug.draw)
+                    .. "\n"
                     -- "mouseing: " .. mouseX .. ", " .. mouseY .. ": " .. tostring(mouseState) ..
-                    "cachecanvases: " .. tostring(ui.stats.canvases) .. "\n" ..
-                    "draws: " .. tostring(ui.stats.draws) .. "\n" ..
-                    "layouts: " .. tostring(ui.stats.layouts) .. "\n" ..
-                    "\n" ..
-                    "layersMax: " .. tostring(megacanvas.layersMax) .. "\n" ..
-                    "atlases: " .. table.concat(uiu.map(megacanvas.atlases, function(a) return a.layersAllocated end), ", ") .. "\n" ..
-                    "quads: " .. tostring(megacanvas.quadsAlive) .. " / " .. tostring(#megacanvas.quads) .. "\n" ..
-                    "pooled: " .. tostring(megacanvas.poolAlive) .. " / " .. tostring(#megacanvas.pool) .. " + " .. tostring(megacanvas.poolNew) .. " / " .. tostring(megacanvas.poolUsed) .. "\n" ..
-                    "marked: " .. tostring(#megacanvas.marked) .. "\n" ..
-                    "\n" ..
-                    "texturememory: " .. string.format("%.2f", (drawstats.texturememory or 0) / 1024 / 1024) .. " MB\n" ..
-                    "drawcalls: " .. tostring(drawstats.drawcalls) .. "\n" ..
-                    "drawcallsbatched: " .. tostring(drawstats.drawcallsbatched) .. "\n" ..
-                    "canvases: " .. tostring(drawstats.canvases) .. "\n" ..
-                    "canvasswitches: " .. tostring(drawstats.canvasswitches) .. "\n" ..
-                    "shaderswitches: " .. tostring(drawstats.shaderswitches) .. "\n" ..
-                    "\n" ..
+                    .. "cachecanvases: "
+                    .. tostring(ui.stats.canvases)
+                    .. "\n"
+                    .. "draws: "
+                    .. tostring(ui.stats.draws)
+                    .. "\n"
+                    .. "layouts: "
+                    .. tostring(ui.stats.layouts)
+                    .. "\n"
+                    .. "\n"
+                    .. "layersMax: "
+                    .. tostring(megacanvas.layersMax)
+                    .. "\n"
+                    .. "atlases: "
+                    .. table.concat(
+                        uiu.map(megacanvas.atlases, function(a)
+                            return a.layersAllocated
+                        end),
+                        ", "
+                    )
+                    .. "\n"
+                    .. "quads: "
+                    .. tostring(megacanvas.quadsAlive)
+                    .. " / "
+                    .. tostring(#megacanvas.quads)
+                    .. "\n"
+                    .. "pooled: "
+                    .. tostring(megacanvas.poolAlive)
+                    .. " / "
+                    .. tostring(#megacanvas.pool)
+                    .. " + "
+                    .. tostring(megacanvas.poolNew)
+                    .. " / "
+                    .. tostring(megacanvas.poolUsed)
+                    .. "\n"
+                    .. "marked: "
+                    .. tostring(#megacanvas.marked)
+                    .. "\n"
+                    .. "\n"
+                debugLabel.text = text1
+                    .. "texturememory: "
+                    .. string.format("%.2f", (drawstats.texturememory or 0) / 1024 / 1024)
+                    .. " MB\n"
+                    .. "drawcalls: "
+                    .. tostring(drawstats.drawcalls)
+                    .. "\n"
+                    .. "drawcallsbatched: "
+                    .. tostring(drawstats.drawcallsbatched)
+                    .. "\n"
+                    .. "canvases: "
+                    .. tostring(drawstats.canvases)
+                    .. "\n"
+                    .. "canvasswitches: "
+                    .. tostring(drawstats.canvasswitches)
+                    .. "\n"
+                    .. "shaderswitches: "
+                    .. tostring(drawstats.shaderswitches)
+                    .. "\n"
+                    .. "\n"
                     -- "storageDir: " .. fs.getStorageDir() .. "\n" .. -- Can contain invalid UTF-8!
-                    "threader: " .. tostring(threader.unsafe) .. "\n" ..
-                    "sharp: " .. sharp.getStatus() .. "\n" ..
-                    "sharpTx: " .. sharp.getStatusTx() .. "\n" ..
-                    "sharpRx: " .. sharp.getStatusRx() .. "\n" ..
-                    "sharpWaiting: " .. "\n  " .. table.concat(sharp.getStatusWaiting(), "\n  ") .. "\n" ..
-                    "\n" ..
-                    ""
+                    .. "threader: "
+                    .. tostring(threader.unsafe)
+                    .. "\n"
+                    .. "sharp: "
+                    .. sharp.getStatus()
+                    .. "\n"
+                    .. "sharpTx: "
+                    .. sharp.getStatusTx()
+                    .. "\n"
+                    .. "sharpRx: "
+                    .. sharp.getStatusRx()
+                    .. "\n"
+                    .. "sharpWaiting: "
+                    .. "\n  "
+                    .. table.concat(sharp.getStatusWaiting(), "\n  ")
+                    .. "\n"
+                    .. "\n"
+                    .. ""
             else
                 debugLabel.text = "FPS: " .. love.timer.getFPS() .. (canvas and " throttled" or "")
             end
@@ -818,14 +939,12 @@ function love.update(dt)
             focusStatus = 2
             sharp.setSleep(0.3, 0.5)
         end
-
     elseif not love.window.hasFocus() and not love.window.hasMouseFocus() then
         love.timer.sleep(1 / 30)
         if focusStatus ~= 1 then
             focusStatus = 1
             sharp.setSleep(0.2, 0.4)
         end
-
     else
         if focusStatus ~= 0 then
             focusStatus = 0
@@ -902,10 +1021,17 @@ function love.draw()
             local rgb = a * 0.5
             uiu.setColor(rgb, rgb, rgb, a)
             local t = (love.time / 24) % 1
-            love.graphics.draw(overlay, (t - 1) * vw, (t - 1) * vh, 0, vw / overlay:getWidth(), vh / overlay:getHeight())
-            love.graphics.draw(overlay, t       * vw, (t - 1) * vh, 0, vw / overlay:getWidth(), vh / overlay:getHeight())
-            love.graphics.draw(overlay, (t - 1) * vw, t       * vh, 0, vw / overlay:getWidth(), vh / overlay:getHeight())
-            love.graphics.draw(overlay, t       * vw, t       * vh, 0, vw / overlay:getWidth(), vh / overlay:getHeight())
+            love.graphics.draw(
+                overlay,
+                (t - 1) * vw,
+                (t - 1) * vh,
+                0,
+                vw / overlay:getWidth(),
+                vh / overlay:getHeight()
+            )
+            love.graphics.draw(overlay, t * vw, (t - 1) * vh, 0, vw / overlay:getWidth(), vh / overlay:getHeight())
+            love.graphics.draw(overlay, (t - 1) * vw, t * vh, 0, vw / overlay:getWidth(), vh / overlay:getHeight())
+            love.graphics.draw(overlay, t * vw, t * vh, 0, vw / overlay:getWidth(), vh / overlay:getHeight())
             love.graphics.setBlendMode("alpha", "alphamultiply")
             uiu.setColor(1, 1, 1, 1)
         end
@@ -946,7 +1072,6 @@ function love.keypressed(key, scancode, isrepeat)
     if key == "f11" then
         if love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift") then
             debug.debug()
-
         elseif os.getenv("LOCAL_LUA_DEBUGGER_VSCODE") == "1" then
             if not lldb then
                 lldb = require("lldebugger")
@@ -994,7 +1119,10 @@ function love.keypressed(key, scancode, isrepeat)
     end
 
     if key == "f5" then
-        themer.apply((config.theme == "default" or not config.theme) and themer.default or utils.loadJSON("data/themes/" .. config.theme .. ".json"))
+        themer.apply(
+            (config.theme == "default" or not config.theme) and themer.default
+                or utils.loadJSON("data/themes/" .. config.theme .. ".json")
+        )
     end
 
     if key == "f6" then
@@ -1026,7 +1154,6 @@ function love.keypressed(key, scancode, isrepeat)
         if love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift") then
             ui.globalReflowID = ui.globalReflowID + 1
         else
-
             ui.root:recollect()
         end
     end

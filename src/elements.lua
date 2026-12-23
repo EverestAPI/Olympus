@@ -1,13 +1,12 @@
 local ui, uiu, uie = require("ui").quick()
 
-
 uie.add("buttonGreen", {
     base = "button",
     style = {
         normalBG = { 0.2, 0.4, 0.2, 0.8 },
         hoveredBG = { 0.3, 0.6, 0.3, 0.9 },
-        pressedBG = { 0.2, 0.6, 0.2, 0.9 }
-    }
+        pressedBG = { 0.2, 0.6, 0.2, 0.9 },
+    },
 })
 
 uie.add("listItemGreen", {
@@ -16,8 +15,8 @@ uie.add("listItemGreen", {
         normalBG = { 0.2, 0.4, 0.2, 0.8 },
         hoveredBG = { 0.36, 0.46, 0.39, 0.9 },
         pressedBG = { 0.1, 0.5, 0.2, 0.9 },
-        selectedBG = { 0.5, 0.8, 0.5, 0.9 }
-    }
+        selectedBG = { 0.5, 0.8, 0.5, 0.9 },
+    },
 })
 
 uie.add("listItemYellow", {
@@ -26,8 +25,8 @@ uie.add("listItemYellow", {
         normalBG = { 0.5, 0.4, 0.1, 0.8 },
         hoveredBG = { 0.8, 0.7, 0.3, 0.9 },
         pressedBG = { 0.5, 0.4, 0.2, 0.9 },
-        selectedBG = { 0.8, 0.7, 0.3, 0.9 }
-    }
+        selectedBG = { 0.8, 0.7, 0.3, 0.9 },
+    },
 })
 
 uie.add("modNameLabelColors", {
@@ -39,11 +38,11 @@ uie.add("modNameLabelColors", {
         favoriteColor = { 1, 0.0784313725, 0.5764705882, 1 }, -- deep pink
         dependencyColor = { 0.8549019608, 0.6470588235, 0.1254901961, 1 }, -- goldenrod
         dependencyOfFavoriteColor = { 1, 0.7137254902, 0.7568627451, 1 }, -- light pink
-    }
+    },
 })
 
 uie.add("greentext", {
-    style = { color = { 0.5, 0.8, 0.5, 1 } }
+    style = { color = { 0.5, 0.8, 0.5, 1 } },
 })
 
 -- A simple clickable icon that can be toggled on and off. Child classes should override getColor()
@@ -58,10 +57,10 @@ uie.add("clickableIcon", {
         size = 20,
         icon = "heart",
 
-        color = {1, 1, 1, 1},
+        color = { 1, 1, 1, 1 },
         toggleValueOnClick = false,
 
-        fadeDuration = 0.2
+        fadeDuration = 0.2,
     },
 
     init = function(self, value, cb)
@@ -92,7 +91,7 @@ uie.add("clickableIcon", {
                 self.width = size
                 self.height = size
                 orig(self)
-            end
+            end,
         })
     end,
 
@@ -104,7 +103,9 @@ uie.add("clickableIcon", {
         self._value = value
     end,
 
-    getValue = function(self) return self._value end,
+    getValue = function(self)
+        return self._value
+    end,
 
     setEnabled = function(self, value)
         self._enabled = value
@@ -120,7 +121,8 @@ uie.add("clickableIcon", {
         local fg, fgPrev, fgNext = self._fadeFGStyle, self._fadeFG, self:getColor()
 
         local faded = false
-        faded, self.icon.style.color, fgPrev, self._fadeFGPrev, self._fadeFG = uiu.fadeSwap(faded, fg, self._fadeFGPrev, fgPrev, fgNext)
+        faded, self.icon.style.color, fgPrev, self._fadeFGPrev, self._fadeFG =
+            uiu.fadeSwap(faded, fg, self._fadeFGPrev, fgPrev, fgNext)
 
         local fadeTime = faded and 0 or self._fadeTime
         local fadeDuration = style.fadeDuration
@@ -149,7 +151,7 @@ uie.add("clickableIcon", {
                 self:cb(self._value)
             end
         end
-    end
+    end,
 })
 
 -- Heart icon that can be toggled on and off, typically used to mark favorites
@@ -158,11 +160,11 @@ uie.add("heart", {
 
     style = {
         icon = "heart",
-        activeColor = {1, 0, 0, 1},
-        activeHoverColor = {1, 0.3, 0.3, 1},
-        inactiveColor = {0.5, 0.5, 0.5, 1},
-        inactiveHoverColor = {0.7, 0.4, 0.4, 1},
-        toggleValueOnClick = true
+        activeColor = { 1, 0, 0, 1 },
+        activeHoverColor = { 1, 0.3, 0.3, 1 },
+        inactiveColor = { 0.5, 0.5, 0.5, 1 },
+        inactiveHoverColor = { 0.7, 0.4, 0.4, 1 },
+        toggleValueOnClick = true,
     },
 
     getColor = function(self)
@@ -171,7 +173,7 @@ uie.add("heart", {
         else
             return self.hovered and self.style.inactiveHoverColor or self.style.inactiveColor
         end
-    end
+    end,
 })
 
 -- Warning icon that can be toggled on and off, typically used to mark warnings
@@ -182,7 +184,7 @@ uie.add("warning", {
         icon = "warning",
         color = { 1, 0.9, 0, 1 },
         hoverColor = { 1, 1, 0.6, 1 },
-        toggleValueOnClick = false
+        toggleValueOnClick = false,
     },
 
     getColor = function(self)
@@ -191,7 +193,7 @@ uie.add("warning", {
             color[4] = 0
         end
         return color
-    end
+    end,
 })
 
 -- Dropdown with sub-options optionally coming out of the options
@@ -208,33 +210,38 @@ uie.add("dropdownWithSubmenu", {
                 local itemContainer = {}
 
                 local submenuEntries = uiu.map(entry.submenu, function(subentry)
-                    return {subentry.text, function(self)
-                        -- call the event listener
-                        dropdown:cb(subentry.data)
+                    return {
+                        subentry.text,
+                        function(self)
+                            -- call the event listener
+                            dropdown:cb(subentry.data)
 
-                        -- change the selected values
-                        dropdown.selected = itemContainer.item
-                        self.parent.selected = self
-                        dropdown.selectedSubIndex = uie.list.getSelectedIndex(self.parent)
-                        dropdown.text = subentry.dropdownText or self.text
+                            -- change the selected values
+                            dropdown.selected = itemContainer.item
+                            self.parent.selected = self
+                            dropdown.selectedSubIndex = uie.list.getSelectedIndex(self.parent)
+                            dropdown.text = subentry.dropdownText or self.text
 
-                        -- close everything
-                        dropdown.submenu:removeSelf()
-                    end}
+                            -- close everything
+                            dropdown.submenu:removeSelf()
+                        end,
+                    }
                 end)
 
-                item = uie.menuItem(entry.text, submenuEntries):with({
-                    owner = dropdown
-                }):hook({
-                    onClick = function(orig, self, x, y, button)
-                        orig(self, x, y, button)
-                        self.parent.submenu.isList = true
-                        self.parent.submenu.enabled = true
-                        if dropdown.selected == itemContainer.item then
-                            self.parent.submenu.selected = self.parent.submenu.children[dropdown.selectedSubIndex]
-                        end
-                    end
-                })
+                item = uie.menuItem(entry.text, submenuEntries)
+                    :with({
+                        owner = dropdown,
+                    })
+                    :hook({
+                        onClick = function(orig, self, x, y, button)
+                            orig(self, x, y, button)
+                            self.parent.submenu.isList = true
+                            self.parent.submenu.enabled = true
+                            if dropdown.selected == itemContainer.item then
+                                self.parent.submenu.selected = self.parent.submenu.children[dropdown.selectedSubIndex]
+                            end
+                        end,
+                    })
 
                 itemContainer["item"] = item
             else
@@ -249,7 +256,7 @@ uie.add("dropdownWithSubmenu", {
                     -- close everything
                     dropdown.submenu:removeSelf()
                 end):with({
-                    owner = dropdown
+                    owner = dropdown,
                 })
             end
 
@@ -258,8 +265,7 @@ uie.add("dropdownWithSubmenu", {
 
         item:reflow()
         return item
-    end
+    end,
 })
-
 
 return uie

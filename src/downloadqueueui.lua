@@ -72,9 +72,8 @@ uie.add("downloadProgressBar", {
             love.graphics.setLineWidth(border[5] or 1)
             love.graphics.rectangle("line", x, y, w, h, radius, radius)
         end
-    end
+    end,
 })
-
 
 local downloadqueueui = {}
 
@@ -105,7 +104,6 @@ local userClosed = false
 -- enqueued (a new download) so the panel pops back up immediately.
 local lastCount = 0
 
-
 local stateKeys = {
     queued = "download_queued",
     downloading = "download_downloading",
@@ -114,7 +112,6 @@ local stateKeys = {
     failed = "download_failed_state",
     canceled = "download_canceled",
 }
-
 
 local function cap(text, max)
     text = tostring(text or "")
@@ -132,7 +129,6 @@ local function cap(text, max)
     end
     return text:sub(1, byte) .. "…"
 end
-
 
 -- Trims text to fit within maxWidth pixels using the label's font, appending an
 -- ellipsis when trimmed. Used for the mod name so that the state label next to
@@ -172,14 +168,12 @@ local function capToWidth(text, font, maxWidth)
     return ell
 end
 
-
 local function showToast(title, body)
     local notify = require("notify")
     if notify and notify.root then
         notify.show({ title = title, body = body })
     end
 end
-
 
 -- Hides the panel without touching userClosed, so it can be brought back by the
 -- next download even if the user never dismissed it themselves.
@@ -219,13 +213,11 @@ local function togglePanel()
     end
 end
 
-
 local emptyLabel = uie.label(lang.get("no_downloads")):with({
     style = {
-        color = { 1, 1, 1, 0.45 }
-    }
+        color = { 1, 1, 1, 0.45 },
+    },
 })
-
 
 local function makeRow(task)
     local nameLabel = uie.label(cap(task.name, 30))
@@ -254,54 +246,56 @@ local function makeRow(task)
         cancel = cancelButton,
     }
 
-    local row = uie.paneled.column({
-        uie.row({
-            nameLabel:with({
+    local row = uie.paneled
+        .column({
+            uie.row({
+                nameLabel:with({
+                    style = {
+                        color = { 1, 1, 1, 1 },
+                    },
+                }),
+                stateLabel:with({
+                    style = {
+                        color = { 1, 1, 1, 0.6 },
+                    },
+                }),
+            }):with(uiu.fillWidth),
+            statusLabel:with({
                 style = {
-                    color = { 1, 1, 1, 1 }
-                }
+                    color = { 1, 1, 1, 0.55 },
+                },
+                wrap = false,
             }),
-            stateLabel:with({
-                style = {
-                    color = { 1, 1, 1, 0.6 }
-                }
+            progressBar,
+            uie.row({
+                pauseButton:with({
+                    style = {
+                        padding = 4,
+                    },
+                }),
+                cancelButton:with({
+                    style = {
+                        padding = 4,
+                    },
+                }),
             }),
-        }):with(uiu.fillWidth),
-        statusLabel:with({
+        })
+        :with({
+            cacheable = false,
             style = {
-                color = { 1, 1, 1, 0.55 }
+                bg = { 0.1, 0.1, 0.1, 0.55 },
+                border = { 1, 1, 1, 0.06, 1 },
+                padding = 8,
+                spacing = 5,
+                radius = 4,
             },
-            wrap = false,
-        }),
-        progressBar,
-        uie.row({
-            pauseButton:with({
-                style = {
-                    padding = 4
-                }
-            }),
-            cancelButton:with({
-                style = {
-                    padding = 4
-                }
-            }),
-        }),
-    }):with({
-        cacheable = false,
-        style = {
-            bg = { 0.1, 0.1, 0.1, 0.55 },
-            border = { 1, 1, 1, 0.06, 1 },
-            padding = 8,
-            spacing = 5,
-            radius = 4,
-        },
-    }):with(uiu.fillWidth)
+        })
+        :with(uiu.fillWidth)
 
     row._refs = refs
     row._task = task
     return row
 end
-
 
 local function refreshRow(task, row)
     if not row then
@@ -353,7 +347,6 @@ local function refreshRow(task, row)
     end
 end
 
-
 local function refreshList()
     local tasks = downloadqueue.getTasks()
     local n = #tasks
@@ -384,7 +377,6 @@ local function refreshList()
             listInner.children = { emptyLabel }
             listInner:reflow()
         end
-
     else
         local changed = #listInner.children ~= n
         if not changed then
@@ -409,7 +401,6 @@ local function refreshList()
         clearButton:setEnabled(downloadqueue.getFinishedCount() > 0)
     end
 end
-
 
 -- The top bar lays out every child it has, visible or not, so hiding the
 -- indicator would still leave an empty slot the width of "Downloads" in it.
@@ -439,7 +430,6 @@ local function setIndicatorAttached(attached)
     end
 end
 
-
 local function refreshIndicator()
     local el = indicatorEl
     if not el then
@@ -465,7 +455,6 @@ local function refreshIndicator()
     end
 end
 
-
 local function refresh()
     refreshList()
     refreshIndicator()
@@ -481,7 +470,6 @@ local function refresh()
     end
 end
 
-
 local function tick()
     if not dirty then
         return
@@ -494,126 +482,135 @@ local function tick()
     end
 end
 
-
 local function buildPanel()
     local titleLabel = uie.label(lang.get("download_queue"), ui.fontMedium):with({
         style = {
-            color = { 1, 1, 1, 1 }
-        }
+            color = { 1, 1, 1, 1 },
+        },
     })
 
     local closeButton = uie.button("×", function()
         closePanel()
     end):with({
         style = {
-            padding = 4
-        }
+            padding = 4,
+        },
     })
 
-    listInner = uie.column({}):with({
-        clip = false,
-        cacheable = false,
-        style = {
-            spacing = 8,
-        },
-    }):with(uiu.fillWidth)
+    listInner = uie.column({})
+        :with({
+            clip = false,
+            cacheable = false,
+            style = {
+                spacing = 8,
+            },
+        })
+        :with(uiu.fillWidth)
 
-    local scrollbox = uie.scrollbox(listInner):with({
-        height = 220,
-        cacheable = false,
-    }):with(uiu.fillWidth)
+    local scrollbox = uie.scrollbox(listInner)
+        :with({
+            height = 220,
+            cacheable = false,
+        })
+        :with(uiu.fillWidth)
 
     clearButton = uie.button(lang.get("clear_finished"), function()
         downloadqueue.clearFinished()
-    end):with({
-        enabled = false,
-        style = {
-            padding = 5
-        }
-    }):with(uiu.fillWidth)
-
-    panel = uie.paneled.column({
-        uie.row({
-            titleLabel,
-            closeButton,
-        }):with({
+    end)
+        :with({
+            enabled = false,
             style = {
-                spacing = 8
-            }
-        }):with(uiu.fillWidth),
-        scrollbox,
-        clearButton,
-    }):with({
-        width = PANEL_WIDTH,
-        visible = false,
-        interactive = -1,
-        style = {
-            bg = { 0.05, 0.05, 0.05, 0.96 },
-            border = { 1, 1, 1, 0.1, 1 },
-            padding = 12,
-            spacing = 8,
-            radius = 6,
-        },
-    }):hook({
-        layoutLateLazy = function(orig, self)
-            -- Always reflow this child whenever its parent gets reflowed.
-            -- Without this, `main`'s column layoutChildren resets this panel
-            -- back to its flow position (top-left) on scene reflows, and the
-            -- anchor in layoutLate below would only re-run on queue updates,
-            -- leaving the panel jumping between both corners.
-            self:layoutLate()
-            self:repaint()
-        end,
+                padding = 5,
+            },
+        })
+        :with(uiu.fillWidth)
 
-        layoutLate = function(orig, self)
-            local parent = self.parent
-            if parent then
-                if self._dragX then
-                    -- User has dragged the panel; keep it where they put it,
-                    -- clamped inside the parent.
-                    local px, py = parent.screenX, parent.screenY
-                    local maxX = math.max(px, px + parent.width - self.width)
-                    local maxY = math.max(py, py + parent.height - self.height)
-                    local x = math.max(px, math.min(maxX, self._dragX))
-                    local y = math.max(py, math.min(maxY, self._dragY))
-                    self.realX = math.floor(x - px)
-                    self.realY = math.floor(y - py)
-                else
-                    -- Default anchor: top-right corner.
-                    self.realX = math.floor(parent.width - self.width - 12)
-                    self.realY = 12
+    panel = uie.paneled
+        .column({
+            uie.row({
+                titleLabel,
+                closeButton,
+            })
+                :with({
+                    style = {
+                        spacing = 8,
+                    },
+                })
+                :with(uiu.fillWidth),
+            scrollbox,
+            clearButton,
+        })
+        :with({
+            width = PANEL_WIDTH,
+            visible = false,
+            interactive = -1,
+            style = {
+                bg = { 0.05, 0.05, 0.05, 0.96 },
+                border = { 1, 1, 1, 0.1, 1 },
+                padding = 12,
+                spacing = 8,
+                radius = 6,
+            },
+        })
+        :hook({
+            layoutLateLazy = function(orig, self)
+                -- Always reflow this child whenever its parent gets reflowed.
+                -- Without this, `main`'s column layoutChildren resets this panel
+                -- back to its flow position (top-left) on scene reflows, and the
+                -- anchor in layoutLate below would only re-run on queue updates,
+                -- leaving the panel jumping between both corners.
+                self:layoutLate()
+                self:repaint()
+            end,
+
+            layoutLate = function(orig, self)
+                local parent = self.parent
+                if parent then
+                    if self._dragX then
+                        -- User has dragged the panel; keep it where they put it,
+                        -- clamped inside the parent.
+                        local px, py = parent.screenX, parent.screenY
+                        local maxX = math.max(px, px + parent.width - self.width)
+                        local maxY = math.max(py, py + parent.height - self.height)
+                        local x = math.max(px, math.min(maxX, self._dragX))
+                        local y = math.max(py, math.min(maxY, self._dragY))
+                        self.realX = math.floor(x - px)
+                        self.realY = math.floor(y - py)
+                    else
+                        -- Default anchor: top-right corner.
+                        self.realX = math.floor(parent.width - self.width - 12)
+                        self.realY = 12
+                    end
                 end
-            end
-            orig(self)
-        end,
+                orig(self)
+            end,
 
-        -- Drag the panel by its background / header. Buttons and the scrollbox
-        -- capture their own presses, so this only fires for the panel itself.
-        onPress = function(orig, self, x, y, button)
-            if button == 1 then
-                self._dragOffsetX = self.screenX - x
-                self._dragOffsetY = self.screenY - y
-            end
-        end,
+            -- Drag the panel by its background / header. Buttons and the scrollbox
+            -- capture their own presses, so this only fires for the panel itself.
+            onPress = function(orig, self, x, y, button)
+                if button == 1 then
+                    self._dragOffsetX = self.screenX - x
+                    self._dragOffsetY = self.screenY - y
+                end
+            end,
 
-        onDrag = function(orig, self, x, y, dx, dy)
-            if not self._dragOffsetX then
-                self._dragOffsetX = self.screenX - x
-                self._dragOffsetY = self.screenY - y
-            end
-            self._dragX = x + self._dragOffsetX
-            self._dragY = y + self._dragOffsetY
-            self:layoutLate()
-            self:repaint()
-        end,
+            onDrag = function(orig, self, x, y, dx, dy)
+                if not self._dragOffsetX then
+                    self._dragOffsetX = self.screenX - x
+                    self._dragOffsetY = self.screenY - y
+                end
+                self._dragX = x + self._dragOffsetX
+                self._dragY = y + self._dragOffsetY
+                self:layoutLate()
+                self:repaint()
+            end,
 
-        update = function(orig, self, dt)
-            orig(self, dt)
-            tick()
-        end
-    })
+            update = function(orig, self, dt)
+                orig(self, dt)
+                tick()
+            end,
+        })
 end
-
 
 function downloadqueueui.init(main)
     if initialized then
@@ -638,7 +635,6 @@ function downloadqueueui.init(main)
     refresh()
 end
 
-
 -- Called with the top bar the indicator belongs to. The returned element is
 -- expected to be appended to it by the caller, so nil is returned when the
 -- queue is empty: that way no slot is reserved in the top bar until there is
@@ -660,6 +656,5 @@ function downloadqueueui.makeIndicator(topbar)
     indicatorAttached = true
     return el
 end
-
 
 return downloadqueueui

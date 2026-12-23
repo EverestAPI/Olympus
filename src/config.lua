@@ -7,7 +7,7 @@ local configData = {}
 
 local mtConfig = {
     __index = configData,
-    __newindex = configData
+    __newindex = configData,
 }
 
 local config = {}
@@ -19,7 +19,6 @@ local function default(value, key, default)
             return default
         end
         return value[key]
-
     elseif value == nil then
         return key
     end
@@ -150,10 +149,10 @@ function config.load()
     default(data, "showModDescriptions", true)
 
     local migratedMirrorValue = ({
-        ['gb,jade,otobot,wegfan'] = 'gb,jade,risingsunlight,otobot,wegfan',
-        ['jade,otobot,wegfan,gb'] = 'jade,risingsunlight,otobot,wegfan,gb',
-        ['wegfan,otobot,jade,gb'] = 'wegfan,otobot,jade,risingsunlight,gb',
-        ['otobot,jade,wegfan,gb'] = 'otobot,jade,risingsunlight,wegfan,gb'
+        ["gb,jade,otobot,wegfan"] = "gb,jade,risingsunlight,otobot,wegfan",
+        ["jade,otobot,wegfan,gb"] = "jade,risingsunlight,otobot,wegfan,gb",
+        ["wegfan,otobot,jade,gb"] = "wegfan,otobot,jade,risingsunlight,gb",
+        ["otobot,jade,wegfan,gb"] = "otobot,jade,risingsunlight,wegfan,gb",
     })[data.mirrorPreferences]
     if migratedMirrorValue then
         log.info("Migrating mirror preferences from", data.mirrorPreferences, "to", migratedMirrorValue)

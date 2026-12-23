@@ -1,4 +1,4 @@
-local log = require('logger')('threader')
+local log = require("logger")("threader")
 
 local spikerStatus, spiker = pcall(require, "spiker")
 if not spikerStatus then
@@ -14,18 +14,16 @@ local threader = {
     id = "main",
 
     -- Native callbacks (such as SDL_EventFilter) can run during coroutine yields. This counter is to be used in native callbacks where threader updates can happen.
-    unsafe = 0
+    unsafe = 0,
 }
 
-
 local mtThreadResultWrap = {
-    __name = "threader.thread.result"
+    __name = "threader.thread.result",
 }
 
 function mtThreadResultWrap:__call()
     return unpack(self)
 end
-
 
 local sharedWrap = {}
 
@@ -67,7 +65,6 @@ function sharedWrap:update(...)
                     rethrow = false
                 end
             end
-
         else
             local cbs = self.callbacks
             for i = 1, #cbs do
@@ -138,7 +135,6 @@ function sharedWrap:falls(cb, cb2, ...)
     return self
 end
 
-
 local threadWrap = {}
 
 function threadWrap:start(...)
@@ -156,9 +152,9 @@ function threadWrap:start(...)
             id = self.id,
             code = self.code,
             upvalues = self.upvalues,
-            channel = self.channel
+            channel = self.channel,
         },
-        args = { ... }
+        args = { ... },
     })
     threader._threads[#threader._threads + 1] = self
 
@@ -215,7 +211,7 @@ function threadWrap:release()
 end
 
 local mtThreadWrap = {
-    __name = "threader.thread"
+    __name = "threader.thread",
 }
 
 function mtThreadWrap:__index(key)
@@ -235,7 +231,6 @@ function mtThreadWrap:__index(key)
 
     return threadWrap[key] or sharedWrap[key]
 end
-
 
 local routineWrap = {}
 
@@ -270,7 +265,7 @@ function routineWrap:__update(...)
         return nil -- and hope that the caller knows how to handle this.
     end
 
-    local rv = {coroutine.resume(co, ...)}
+    local rv = { coroutine.resume(co, ...) }
     local passed = rv[1]
     table.remove(rv, 1)
 
@@ -278,7 +273,14 @@ function routineWrap:__update(...)
     self.running = running
 
     if not passed and rv[2] == nil and rv[1] == "cannot resume dead coroutine" then
-        log.warning("coroutine " .. self.id .. " cannot be resumed because it's supposedly dead but the status was " .. status .. " and is " .. coroutine.status(co))
+        log.warning(
+            "coroutine "
+                .. self.id
+                .. " cannot be resumed because it's supposedly dead but the status was "
+                .. status
+                .. " and is "
+                .. coroutine.status(co)
+        )
     end
 
     local errorMsg = not passed and (rv[1] or "???")
@@ -302,7 +304,7 @@ function routineWrap:release()
 end
 
 local mtRoutineWrap = {
-    __name = "threader.routine"
+    __name = "threader.routine",
 }
 
 function mtRoutineWrap:__index(key)
@@ -322,7 +324,6 @@ function mtRoutineWrap:__index(key)
 
     return routineWrap[key] or sharedWrap[key]
 end
-
 
 local threadID = 0
 function threader.new(fun)
@@ -398,7 +399,6 @@ function threader.new(fun)
             upvalues[i] = { key = key, value = value }
             i = i + 1
         end
-
     end
 
     local infoCall = debug.getinfo(2, "fSl")
@@ -417,7 +417,7 @@ function threader.new(fun)
         callbacks = {},
         fallbacks = {},
         critical = true,
-        released = false
+        released = false,
     }, mtThreadWrap)
 
     threadID = threadID + 1
@@ -447,7 +447,7 @@ function threader.await(thread, ...)
     if type(thread) == "table" and not thread.result then
         local results = {}
         for i = 1, #thread do
-            results[i] = {threader.await(thread[i], ...)}
+            results[i] = { threader.await(thread[i], ...) }
         end
         return unpack(results)
     end
@@ -478,25 +478,22 @@ function threader.routine(fun, ...)
         fallbacks = {},
         critical = true,
         released = false,
-        running = true
+        running = true,
     }, mtRoutineWrap)
 
     local co = coroutine.create(function(...)
         local id = wrap.id
-        local args = {...}
+        local args = { ... }
 
-        local status, rv = xpcall(
-            function()
-                return {fun(unpack(args))}
-            end,
-            function(err)
-                log.error(id, err)
-                if type(err) == "userdata" or type(err) == "table" then
-                    return err
-                end
-                return debug.traceback(tostring(err), 1)
+        local status, rv = xpcall(function()
+            return { fun(unpack(args)) }
+        end, function(err)
+            log.error(id, err)
+            if type(err) == "userdata" or type(err) == "table" then
+                return err
             end
-        )
+            return debug.traceback(tostring(err), 1)
+        end)
 
         if not status then
             error(rv, 2)
@@ -533,9 +530,23 @@ function threader.update()
     if running then
         local status = coroutine.status(running.routine)
         if status ~= "running" then
-            log.warning("threader.update called from within a " .. (running.waiting and "waiting " or "") .. " ZOMBIE threader coroutine (" .. running.id .. ", " .. status .. "), possibly via a native callback during coroutine.yield")
+            log.warning(
+                "threader.update called from within a "
+                    .. (running.waiting and "waiting " or "")
+                    .. " ZOMBIE threader coroutine ("
+                    .. running.id
+                    .. ", "
+                    .. status
+                    .. "), possibly via a native callback during coroutine.yield"
+            )
         else
-            log.warning("threader.update called from within a " .. (running.waiting and "waiting " or "") .. "threader coroutine (" .. running.id .. "), possibly via a native callback during coroutine.yield")
+            log.warning(
+                "threader.update called from within a "
+                    .. (running.waiting and "waiting " or "")
+                    .. "threader coroutine ("
+                    .. running.id
+                    .. "), possibly via a native callback during coroutine.yield"
+            )
         end
     end
 
@@ -554,9 +565,8 @@ function threader.update()
     spike = spike and spiker(spike)
 end
 
-
 local mtThreadTableWrap = {
-    __name = "threader.table"
+    __name = "threader.table",
 }
 
 function mtThreadTableWrap:__index(key)
@@ -577,9 +587,8 @@ function mtThreadTableWrap:__newindex(key, value)
     error("Wrapped tables are readonly!", 2)
 end
 
-
 local mtThreadRequireWrap = {
-    __name = "threader.require"
+    __name = "threader.require",
 }
 
 function mtThreadRequireWrap:__index(key)
@@ -617,13 +626,13 @@ function threader.wrap(raw)
     if type(raw) == "string" then
         local wrap = wrapCache[raw]
         if not wrap then
-            wrap = setmetatable({[mtThreadRequireWrap] = raw}, mtThreadRequireWrap)
+            wrap = setmetatable({ [mtThreadRequireWrap] = raw }, mtThreadRequireWrap)
             wrapCache[raw] = wrap
         end
         return wrap
     end
 
-    return setmetatable({[mtThreadTableWrap] = raw}, mtThreadTableWrap)
+    return setmetatable({ [mtThreadTableWrap] = raw }, mtThreadTableWrap)
 end
 
 return threader

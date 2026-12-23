@@ -4,11 +4,9 @@ local notify = {}
 
 notify.spacing = 16
 
-
 function notify.init(root)
     notify.root = root
 end
-
 
 function notify.show(data)
     local prevs = {}
@@ -16,34 +14,38 @@ function notify.show(data)
         prevs[i] = notify.root.children[i]
     end
 
-    local notif = uie.paneled.column({}):with({
-        time = 0,
-        offs = 0,
-        interactive = 2,
-        cacheForce = true
-    }):hook({
-        layoutLateLazy = function(orig, self)
-            -- Always reflow this child whenever its parent gets reflowed.
-            self:layoutLate()
-            self:repaint()
-        end,
+    local notif = uie.paneled
+        .column({})
+        :with({
+            time = 0,
+            offs = 0,
+            interactive = 2,
+            cacheForce = true,
+        })
+        :hook({
+            layoutLateLazy = function(orig, self)
+                -- Always reflow this child whenever its parent gets reflowed.
+                self:layoutLate()
+                self:repaint()
+            end,
 
-        layoutLate = function(orig, self)
-            orig(self)
-            self.x = 32
-            self.realX = 32 + (self.parent.style:get("padding") or 0)
-            self.y = self.parent.innerHeight - 32 - self.height - self.offs
-            self.realY = self.parent.height - 32 - self.height - self.offs
-            local style = self.style
-            style.bg = nil
-            local boxBG = style.bg
-            style.bg = { boxBG[1], boxBG[2], boxBG[3], 1 }
-        end
-    }):as("notif")
+            layoutLate = function(orig, self)
+                orig(self)
+                self.x = 32
+                self.realX = 32 + (self.parent.style:get("padding") or 0)
+                self.y = self.parent.innerHeight - 32 - self.height - self.offs
+                self.realY = self.parent.height - 32 - self.height - self.offs
+                local style = self.style
+                style.bg = nil
+                local boxBG = style.bg
+                style.bg = { boxBG[1], boxBG[2], boxBG[3], 1 }
+            end,
+        })
+        :as("notif")
 
     if type(data) == "string" then
         data = {
-            body = data
+            body = data,
         }
     end
 
@@ -86,7 +88,6 @@ function notify.show(data)
                     return
                 end
                 notif.fade = math.min(1, 1 - time * 7)
-
             else
                 local otime = time * 9
                 local odt = dt * 9
@@ -126,7 +127,16 @@ function notify.show(data)
             local scale = 0.7 + 0.3 * sfade
             local hw = math.floor(width * 0.5)
             local hh = math.floor(height * 0.5)
-            uiu.drawCanvas(canvas, x - padding + hw, y - padding + hh + 20 * (1 - sfade), 0.1 * math.max(0, 0.7 - sfade * 1.2), scale, scale, hw, hh)
+            uiu.drawCanvas(
+                canvas,
+                x - padding + hw,
+                y - padding + hh + 20 * (1 - sfade),
+                0.1 * math.max(0, 0.7 - sfade * 1.2),
+                scale,
+                scale,
+                hw,
+                hh
+            )
         end,
     })
 
@@ -138,9 +148,8 @@ function notify.show(data)
     return notif
 end
 
-
 return setmetatable(notify, {
     __call = function(self, ...)
         return self.show(...)
-    end
+    end,
 })

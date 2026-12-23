@@ -1,4 +1,4 @@
-local log = require('logger')('finder')
+local log = require("logger")("finder")
 
 local fs = require("fs")
 local utils = require("utils")
@@ -31,7 +31,7 @@ finder.defaultUWPName = "MattMakesGamesInc.Celeste_79daxvg0dq3v6"
 local function getLinuxConfigDir()
     local xdg_cfg = os.getenv("XDG_CONFIG_HOME")
     if fs.isFile("/.flatpak-info") or xdg_cfg == "" or xdg_cfg == nil then
-       return fs.joinpath(os.getenv("HOME"), ".config")
+        return fs.joinpath(os.getenv("HOME"), ".config")
     end
     return xdg_cfg
 end
@@ -41,15 +41,12 @@ function finder.findSteamRoot()
     local root
 
     if userOS == "Windows" then
-        local steam =
-            registry.getKey([[HKLM\SOFTWARE\WOW6432Node\Valve\Steam\InstallPath]]) or
-            registry.getKey([[HKLM\SOFTWARE\Valve\Steam\InstallPath]])
+        local steam = registry.getKey([[HKLM\SOFTWARE\WOW6432Node\Valve\Steam\InstallPath]])
+            or registry.getKey([[HKLM\SOFTWARE\Valve\Steam\InstallPath]])
 
         root = steam
-
     elseif userOS == "OS X" then
         root = fs.joinpath(os.getenv("HOME"), "Library", "Application Support", "Steam")
-
     elseif userOS == "Linux" then
         local paths = {
             fs.joinpath(os.getenv("HOME"), ".local", "share", "Steam"),
@@ -156,7 +153,7 @@ function finder.findSteamShortcuts()
 
             local function get(pattern)
                 pattern = "^(" .. pattern .. ")"
-                local rv = {data:match(pattern, pos)}
+                local rv = { data:match(pattern, pos) }
                 if rv[1] then
                     pos = pos + #rv[1]
                     if rv[2] then
@@ -195,11 +192,9 @@ function finder.findSteamShortcuts()
                     local child = {}
                     current[key] = child
                     current = child
-
                 else
                     current[key] = get("([^%z]*)%z")
                 end
-
             end
 
             allLists[#allLists + 1] = root.shortcuts
@@ -227,7 +222,7 @@ function finder.findSteamInstalls(id)
             log.debug("steam install", path)
             list[#list + 1] = {
                 type = "steam",
-                path = path
+                path = path,
             }
         end
     end
@@ -238,12 +233,12 @@ function finder.findSteamInstalls(id)
         local shortcut = shortcuts[i]
 
         local path = shortcut.exe
-        path = path and fs.isDirectory(fs.dirname(path:match("^\"?([^\" ]*)") or path))
+        path = path and fs.isDirectory(fs.dirname(path:match('^"?([^" ]*)') or path))
         if fs.isDirectory(path) then
             log.debug("steam shortcut", path)
             list[#list + 1] = {
                 type = "steam_shortcut",
-                path = path
+                path = path,
             }
         end
 
@@ -252,7 +247,7 @@ function finder.findSteamInstalls(id)
             log.debug("steam shortcut", path)
             list[#list + 1] = {
                 type = "steam_shortcut",
-                path = path
+                path = path,
             }
         end
     end
@@ -260,18 +255,15 @@ function finder.findSteamInstalls(id)
     return list
 end
 
-
 function finder.findEpicRoot()
     local userOS = love.system.getOS()
     local root
 
     if userOS == "Windows" then
-        local epic =
-            registry.getKey([[HKLM\SOFTWARE\WOW6432Node\Epic Games\EpicGamesLauncher\AppDataPath]]) or
-            registry.getKey([[HKLM\SOFTWARE\Epic Games\EpicGamesLauncher\AppDataPath]])
+        local epic = registry.getKey([[HKLM\SOFTWARE\WOW6432Node\Epic Games\EpicGamesLauncher\AppDataPath]])
+            or registry.getKey([[HKLM\SOFTWARE\Epic Games\EpicGamesLauncher\AppDataPath]])
 
         root = epic
-
     elseif userOS == "OS X" then
         root = fs.joinpath(os.getenv("HOME"), "Library", "Application Support", "Epic", "EpicGamesLauncher", "Data")
     end
@@ -305,7 +297,7 @@ function finder.findEpicInstalls(name)
                 log.debug("epic install", path)
                 list[#list + 1] = {
                     type = "epic",
-                    path = path
+                    path = path,
                 }
             end
         end
@@ -314,16 +306,13 @@ function finder.findEpicInstalls(name)
     return list
 end
 
-
 function finder.findLegendaryRoot()
     local userOS = love.system.getOS()
 
     -- As of the time of writing this, Legendary is only supported for Windows and Linux.
     -- It follows XDG_CONFIG_HOME and ~/.config/legendary on all platforms.
     local root = fs.joinpath(
-        userOS == "Windows"
-            and fs.joinpath(sharp.getEnv("USERPROFILE"):result(), ".config")
-            or getLinuxConfigDir(),
+        userOS == "Windows" and fs.joinpath(sharp.getEnv("USERPROFILE"):result(), ".config") or getLinuxConfigDir(),
         "legendary"
     )
 
@@ -359,7 +348,7 @@ function finder.findLegendaryInstalls(name)
                 log.debug("legendary install", path)
                 list[#list + 1] = {
                     type = "legendary",
-                    path = path
+                    path = path,
                 }
             end
         end
@@ -368,17 +357,14 @@ function finder.findLegendaryInstalls(name)
     return list
 end
 
-
 function finder.findItchDatabase()
     local userOS = love.system.getOS()
     local db
 
     if userOS == "Windows" then
         db = fs.joinpath(sharp.getEnv("APPDATA"):result(), "itch", "db", "butler.db")
-
     elseif userOS == "OS X" then
         db = fs.joinpath(os.getenv("HOME"), "Library", "Application Support", "itch", "db", "butler.db")
-
     elseif userOS == "Linux" then
         db = fs.joinpath(getLinuxConfigDir(), "itch", "db", "butler.db")
     end
@@ -423,7 +409,7 @@ function finder.findItchInstalls(name)
             log.debug("itch install", path)
             list[#list + 1] = {
                 type = "itch",
-                path = path
+                path = path,
             }
         end
     end
@@ -432,7 +418,6 @@ function finder.findItchInstalls(name)
     db:close()
     return list
 end
-
 
 function finder.findLutrisDatabase()
     local userOS = love.system.getOS()
@@ -473,7 +458,7 @@ function finder.findLutrisDatabaseInstalls(name)
             log.debug("lutris db install", path)
             list[#list + 1] = {
                 type = "lutris",
-                path = path
+                path = path,
             }
         end
     end
@@ -521,7 +506,7 @@ function finder.findLutrisYamlInstalls(name)
                 log.debug("lutris yml install", path)
                 list[#list + 1] = {
                     type = "lutris",
-                    path = path
+                    path = path,
                 }
             end
         end
@@ -546,7 +531,6 @@ function finder.findLutrisInstalls(name)
     return list
 end
 
-
 function finder.findUWPInstalls(package)
     if not sharpStatus or love.system.getOS() ~= "Windows" then
         return {}
@@ -560,11 +544,10 @@ function finder.findUWPInstalls(package)
     return {
         {
             type = "uwp",
-            path = path
-        }
+            path = path,
+        },
     }
 end
-
 
 function finder.findRunningInstall(name)
     if not sharpStatus then
@@ -579,15 +562,15 @@ function finder.findRunningInstall(name)
     return {
         {
             type = "manual",
-            path = path
-        }
+            path = path,
+        },
     }
 end
 
 function finder.findEnvironmentInstall()
     local hints = os.getenv("OLYMPUS_FINDER_HINTS")
     if hints == nil then
-        return { }
+        return {}
     end
     local result = {}
     for match in hints:gmatch("[^:]+") do
@@ -610,7 +593,6 @@ function finder.findEnvironmentInstall()
     return result
 end
 
-
 function finder.fixRoot(root, appname)
     if not root or #root == 0 then
         return nil
@@ -621,9 +603,9 @@ function finder.fixRoot(root, appname)
     root = fs.normalize(root)
     -- If dealing with a macOS root, get the root's root to get the new real root.
     root = (
-        root:match([=[^(.*)[\/]]=] .. appname .. [=[%.app[\/]Contents[\/]Resources[\/]?$]=]) or
-        root:match([=[^(.*)[\/]]=] .. appname .. [=[%.app[\/]Contents[\/]MacOS[\/]?$]=]) or
-        root
+        root:match([=[^(.*)[\/]]=] .. appname .. [=[%.app[\/]Contents[\/]Resources[\/]?$]=])
+        or root:match([=[^(.*)[\/]]=] .. appname .. [=[%.app[\/]Contents[\/]MacOS[\/]?$]=])
+        or root
     )
 
     local dirs = {
@@ -648,7 +630,6 @@ function finder.fixRoot(root, appname)
     end
     return nil
 end
-
 
 local function channelSetCb(channel, value)
     channel:clear()

@@ -1,4 +1,4 @@
-local log = require('logger')('luacom')
+local log = require("logger")("luacom")
 
 local love = _G.love
 if love then

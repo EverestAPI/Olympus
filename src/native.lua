@@ -11,12 +11,11 @@ local sys = ffi.C
 if ffi.os == "Windows" then
     sdl = ffi.load("SDL2")
     dwm = ffi.load("dwmapi")
-
 else
     sdl = sys
 end
 
-ffi.cdef[[
+ffi.cdef([[
     typedef struct {
         char major;
         char minor;
@@ -158,10 +157,10 @@ ffi.cdef[[
         } info;
     } SDL_SysWMinfo;
     bool SDL_GetWindowWMInfo(SDL_Window* window, SDL_SysWMinfo* info);
-]]
+]])
 
 if ffi.os == "Windows" then
-    ffi.cdef[[
+    ffi.cdef([[
         typedef struct {
             int accentState;
             int flags;
@@ -223,7 +222,7 @@ if ffi.os == "Windows" then
             int dwTimeout;
         } FLASHWINFO;
         bool FlashWindowEx(FLASHWINFO* pfwi);
-    ]]
+    ]])
 end
 
 local native = {}

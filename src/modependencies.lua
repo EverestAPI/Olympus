@@ -1,4 +1,4 @@
-local log = require('logger')('modependencies')
+local log = require("logger")("modependencies")
 
 local fs = require("fs")
 local sharp = require("sharp")

@@ -1,4 +1,4 @@
-local log = require('logger')('dragndrop')
+local log = require("logger")("dragndrop")
 
 local ui, uiu, uie = require("ui").quick()
 local fs = require("fs")
@@ -33,10 +33,10 @@ function love.filedropped(file)
                         function(container)
                             scener.push("installmanager")
                             container:close(lang.get("ok"))
-                        end
+                        end,
                     },
-                    { lang.get("no") }
-                }
+                    { lang.get("no") },
+                },
             })
             return
         end
@@ -60,7 +60,6 @@ function love.filedropped(file)
 
         if filetype == "mod" then
             modinstaller.install("file://" .. file)
-
         elseif filetype == "everest" then
             local installer = scener.push("installer")
             installer.sharpTask("installEverest", install.path, "file://" .. file):calls(function(task, last)
@@ -75,17 +74,16 @@ function love.filedropped(file)
                         function()
                             modupdater.updateAllMods(install.entry.path, true)
                             scener.pop()
-                        end
+                        end,
                     },
                     {
                         lang.get("ok"),
                         function()
                             scener.pop()
-                        end
-                    }
+                        end,
+                    },
                 })
             end)
-
         else
             log.warning("user drag-n-dropped file of unknown type", file)
             notify(lang.get("olympus_can_t_handle_that_file"))

@@ -24,7 +24,8 @@ background.snow = love.graphics.newArrayImage(background.snows)
 background.snows = #background.snows
 
 function background.refresh()
-    background.bg = config.bg and config.bg > 0 and background.bgs[config.bg] or background.bgs[love.math.random(#background.bgs)]
+    background.bg = config.bg and config.bg > 0 and background.bgs[config.bg]
+        or background.bgs[love.math.random(#background.bgs)]
 end
 
 function background.new()
@@ -50,7 +51,7 @@ function background.new()
             local dots = self.dots
             for i = 1, 128 do
                 dots[i] = {
-                    time = 1
+                    time = 1,
                 }
             end
         end,
@@ -71,10 +72,15 @@ function background.new()
                     local dot = dots[i]
                     dot.time = dot.time + dt * (dot.speed or 1)
 
-                    if dot.time >= 1 or (dot.cx * (width - dot.rad) + dot.rad * 0.5 + dot.rad - mouseX * 0.12) < -128 then
+                    if
+                        dot.time >= 1
+                        or (dot.cx * (width - dot.rad) + dot.rad * 0.5 + dot.rad - mouseX * 0.12) < -128
+                    then
                         dot.time = random() * 0.5 + 0.3
                         dot.tex = random(snows)
-                        dot.cx = (dot.cx and 1 or -1) + (768 + math.max(mouseX, -mouseX) * 0.12) / width + random() * (dot.cx and 1 or 3)
+                        dot.cx = (dot.cx and 1 or -1)
+                            + (768 + math.max(mouseX, -mouseX) * 0.12) / width
+                            + random() * (dot.cx and 1 or 3)
                         dot.cy = random()
                         dot.z = 0.5 + random()
                         dot.r = random() * 0.1 + 0.9
@@ -132,19 +138,14 @@ function background.new()
                 width / 2 - mouseX * 0.01,
                 height / 2 - mouseY * 0.01,
                 0,
-                15 * scale, 15 * scale,
-                64, 36
+                15 * scale,
+                15 * scale,
+                64,
+                36
             )
 
             love.graphics.setColor(0, 0, 0, 0.1)
-            love.graphics.draw(
-                cog,
-                128 - mouseX * 0.04,
-                -32 - mouseY * 0.04,
-                time * 0.2,
-                2, 2,
-                128, 128
-            )
+            love.graphics.draw(cog, 128 - mouseX * 0.04, -32 - mouseY * 0.04, time * 0.2, 2, 2, 128, 128)
 
             love.graphics.setColor(0.1, 0.1, 0.1, 0.15)
             love.graphics.draw(
@@ -152,8 +153,10 @@ function background.new()
                 width - 128 - mouseX * 0.06,
                 height + 32 - mouseY * 0.06,
                 time * 0.3,
-                3, 3,
-                128, 128
+                3,
+                3,
+                128,
+                128
             )
 
             if config.quality.bgSnow and self.dotsSet then
@@ -191,12 +194,13 @@ function background.new()
                         dx - mouseX * 0.08 * dz,
                         dy - mouseY * 0.08 * dz,
                         time * 0.2 + dtime * 0.5,
-                        dscale, dscale,
-                        16, 16
+                        dscale,
+                        dscale,
+                        16,
+                        16
                     )
                 end
             end
-
         end,
 
         draw = function(self)
@@ -218,13 +222,12 @@ function background.new()
             love.graphics.pop()
 
             uiu.resetColor()
-        end
+        end,
     })
 end
-
 
 return setmetatable(background, {
     __call = function(self, ...)
         return self.new(...)
-    end
+    end,
 })

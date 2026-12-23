@@ -53,15 +53,14 @@ local function sharpthread()
         -- it dies when this process dies, without becoming a zombie.
         local pid = nil
         if ffi.os == "Windows" then
-            ffi.cdef[[
+            ffi.cdef([[
                 int GetCurrentProcessId();
-            ]]
+            ]])
             pid = tostring(ffi.C.GetCurrentProcessId())
-
         else
-            ffi.cdef[[
+            ffi.cdef([[
                 int getpid();
-            ]]
+            ]])
             pid = tostring(ffi.C.getpid())
         end
 
@@ -83,7 +82,7 @@ local function sharpthread()
         end
 
         if ffi.os ~= "Windows" then
-            subprocess.call({"chmod", "-v", "u+x", exe})
+            subprocess.call({ "chmod", "-v", "u+x", exe })
         end
 
         log.debug("[init]", "starting subprocess", exe, pid, debuggingSharp and "--debug" or nil)
@@ -96,7 +95,7 @@ local function sharpthread()
             stdin = subprocess.PIPE,
             stdout = subprocess.PIPE,
             stderr = logpath,
-            cwd = cwd
+            cwd = cwd,
         }
 
         if debuggingSharp then
@@ -128,7 +127,7 @@ local function sharpthread()
         local initStatus = {
             UID = utils.fromJSON(assert(stdout:read("*l"))),
             Value = utils.fromJSON(assert(stdout:read("*l"))),
-            Error = utils.fromJSON(assert(stdout:read("*l")))
+            Error = utils.fromJSON(assert(stdout:read("*l"))),
         }
         log.debug("[init]", "read init", initStatus)
 
@@ -161,7 +160,7 @@ local function sharpthread()
         local timeoutping = {
             uid = "_timeoutping",
             cid = "echo",
-            args = { "timeout ping" }
+            args = { "timeout ping" },
         }
 
         local lastSend = socket.gettime()
@@ -252,9 +251,12 @@ local function sharpthread()
                             client:settimeout(0)
 
                             if debugging then
-                                dbgvalue = "<insert raw data here - " .. tostring(data.RawSize) .. " bytes expected, " .. tostring(#data.Value) .. " bytes gotten>"
+                                dbgvalue = "<insert raw data here - "
+                                    .. tostring(data.RawSize)
+                                    .. " bytes expected, "
+                                    .. tostring(#data.Value)
+                                    .. " bytes gotten>"
                             end
-
                         elseif debugging then
                             dbgvalue = tostring(data.Value)
                             if #dbgvalue > 512 then
@@ -269,9 +271,13 @@ local function sharpthread()
                         sendReturn(data.UID, data)
 
                         client:send(
-                            utils.toJSON(data.UID, { indent = false }) .. "\0\n" ..
-                            utils.toJSON("_ack", { indent = false }) .. "\0\n" ..
-                            utils.toJSON(nil, { indent = false }) .. "\0\n")
+                            utils.toJSON(data.UID, { indent = false })
+                                .. "\0\n"
+                                .. utils.toJSON("_ack", { indent = false })
+                                .. "\0\n"
+                                .. utils.toJSON(nil, { indent = false })
+                                .. "\0\n"
+                        )
 
                         for i = 1, #waiting do
                             if waiting[i] == data.UID then
@@ -314,12 +320,10 @@ local function sharpthread()
                     dprint("returning init", initStatus)
                     initStatus.UID = uid
                     sendReturn(uid, initStatus)
-
                 elseif cid == "_die" then
                     log.info("[queue]", "time to _die")
                     sendReturn(uid, { UID = uid, Value = "ok" })
                     break
-
                 elseif cid then
                     ::rerun::
                     if uid ~= "_timeoutping" then
@@ -338,9 +342,13 @@ local function sharpthread()
                         argsSharp["Item" .. i] = args[i]
                     end
                     local rv, err = client:send(
-                        utils.toJSON(uid, { indent = false }) .. "\0\n" ..
-                        utils.toJSON(cid, { indent = false }) .. "\0\n" ..
-                        utils.toJSON(argsSharp, { indent = false }) .. "\0\n")
+                        utils.toJSON(uid, { indent = false })
+                            .. "\0\n"
+                            .. utils.toJSON(cid, { indent = false })
+                            .. "\0\n"
+                            .. utils.toJSON(argsSharp, { indent = false })
+                            .. "\0\n"
+                    )
 
                     if stopping then
                         break
@@ -389,8 +397,7 @@ local function sharpthread()
         channelSet(channelStatus, "rip")
 
         client:close()
-    end,
-    function(err)
+    end, function(err)
         if type(err) == "userdata" or type(err) == "table" then
             return err
         end
@@ -403,7 +410,6 @@ local function sharpthread()
         log.error("[error]", err)
     end
 end
-
 
 local mtSharp = {}
 
@@ -420,7 +426,6 @@ function mtSharp:__index(key)
     self[key] = rv
     return rv
 end
-
 
 local sharp = setmetatable({}, mtSharp)
 
@@ -452,7 +457,7 @@ function sharp._run(cid, ...)
     end
 
     dprint("enqueuing", cid, ...)
-    channelQueue:push({ uid = uid, cid = cid, args = {...} })
+    channelQueue:push({ uid = uid, cid = cid, args = { ... } })
 
     dprint("awaiting return value")
     ::reget::

@@ -1,4 +1,4 @@
-local log = require('logger')('spiker')
+local log = require("logger")("spiker")
 
 require("love.timer")
 
@@ -39,7 +39,7 @@ function spike:step(tag, threshold)
     self.steps[#self.steps + 1] = {
         delta = delta,
         tag = tag,
-        threshold = threshold or (type(tag) == "number" and tag) or self.threshold
+        threshold = threshold or (type(tag) == "number" and tag) or self.threshold,
     }
 
     local timeTotal = self.timeTotal + delta
@@ -76,11 +76,11 @@ end
 local mtSpike = {
     __name = "spiker.spike",
     __index = spike,
-    __call = spike.step
+    __call = spike.step,
 }
 
 local config = {
-    enabled = true
+    enabled = true,
 }
 
 local function next(arg1, ...)

@@ -1,10 +1,9 @@
-
 local scener = {
     pathPrefix = "scenes/",
     current = nil,
     locks = 0,
     locked = false,
-    stack = {}
+    stack = {},
 }
 
 function scener.lock()
@@ -26,11 +25,9 @@ function scener.unlock()
     return true
 end
 
-function scener.onChangeLock(locked)
-end
+function scener.onChangeLock(locked) end
 
-function scener.onChange(prev, next)
-end
+function scener.onChange(prev, next) end
 
 function scener.preload(path)
     local scene = require(scener.pathPrefix .. path)

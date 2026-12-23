@@ -22,7 +22,7 @@ return function(raw)
             end
 
             for i = 1, #names - 1 do
-                local rv = {pcall(_ffi_load, names[i], ...)}
+                local rv = { pcall(_ffi_load, names[i], ...) }
 
                 if rv[1] then
                     table.remove(rv, 1)
@@ -41,12 +41,11 @@ return function(raw)
     local _print = _G.print
     _G.print = function(...)
         _print(...)
-        local input = {...}
+        local input = { ... }
         local line = {}
         for i = 1, #input do
             line[i] = tostring(input[i])
         end
         log:push(table.concat(line, " "))
     end
-
 end

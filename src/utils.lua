@@ -1,4 +1,4 @@
-local log = require('logger')('utils')
+local log = require("logger")("utils")
 
 require("love.filesystem")
 local dkjson = require("dkjson")
@@ -38,58 +38,61 @@ function utils._important(name)
                 el.style.spacing = 0
             end
 
-            el:addChild(uie.image(name):with({
-                check = check,
-                time = love.math.random() * 0.3,
-                scale = size / 256,
-                updateHidden = true
-            }):hook({
-                update = function(orig, self, dt)
-                    orig(self, dt)
+            el:addChild(uie.image(name)
+                :with({
+                    check = check,
+                    time = love.math.random() * 0.3,
+                    scale = size / 256,
+                    updateHidden = true,
+                })
+                :hook({
+                    update = function(orig, self, dt)
+                        orig(self, dt)
 
-                    local check = self.check
-                    if uiu.isCallback(check) then
-                        local visible = check(self) and true or false
-                        if visible ~= self.visible then
-                            self.visible = visible
-                            self:reflow()
-                            if not self.visible then
-                                self.time = love.math.random() * 0.3
+                        local check = self.check
+                        if uiu.isCallback(check) then
+                            local visible = check(self) and true or false
+                            if visible ~= self.visible then
+                                self.visible = visible
+                                self:reflow()
+                                if not self.visible then
+                                    self.time = love.math.random() * 0.3
+                                end
                             end
                         end
-                    end
 
-                    if self.visible then
-                        local time = self.time + dt
-                        if time >= 1 then
-                            time = time % 1
+                        if self.visible then
+                            local time = self.time + dt
+                            if time >= 1 then
+                                time = time % 1
+                            end
+                            self.time = time
+                            self:repaint()
                         end
-                        self.time = time
-                        self:repaint()
-                    end
-                end,
+                    end,
 
-                calcSize = function(orig, self)
-                    self.width = 0
-                    self.height = 0
-                end,
-                layoutLateLazy = function(orig, self)
-                    self:layoutLate()
-                end,
-                layoutLate = function(orig, self)
-                    orig(self)
-                    self.realX = -8
-                    self.realY = -8
-                end,
-
-                draw = function(orig, self)
-                    if self.visible then
-                        local time = self.time
-                        self.realY = -4 + -8 * math.abs(math.sin(time * time * math.pi * 4)) * (1 - time)
+                    calcSize = function(orig, self)
+                        self.width = 0
+                        self.height = 0
+                    end,
+                    layoutLateLazy = function(orig, self)
+                        self:layoutLate()
+                    end,
+                    layoutLate = function(orig, self)
                         orig(self)
-                    end
-                end
-            }):as(name))
+                        self.realX = -8
+                        self.realY = -8
+                    end,
+
+                    draw = function(orig, self)
+                        if self.visible then
+                            local time = self.time
+                            self.realY = -4 + -8 * math.abs(math.sin(time * time * math.pi * 4)) * (1 - time)
+                            orig(self)
+                        end
+                    end,
+                })
+                :as(name))
         end
     end
 end
@@ -100,7 +103,7 @@ utils.importantCheck = utils._important("importantCheck")
 
 function utils.concat(...)
     local all = {}
-    local tables = {...}
+    local tables = { ... }
     for i = 1, #tables do
         local t = tables[i]
         for j = 1, #t do
@@ -111,11 +114,19 @@ function utils.concat(...)
 end
 
 function utils.toURLComponent(value)
-    return value and value:gsub("([^%w _%-%.~])", function(c) return string.format("%%%02X", string.byte(c)) end):gsub(" ", "+")
+    return value
+        and value
+            :gsub("([^%w _%-%.~])", function(c)
+                return string.format("%%%02X", string.byte(c))
+            end)
+            :gsub(" ", "+")
 end
 
 function utils.fromURLComponent(value)
-    return value and value:gsub("+", " "):gsub("%%(%x%x)", function(c) return string.char(tonumber(c, 16)) end)
+    return value
+        and value:gsub("+", " "):gsub("%%(%x%x)", function(c)
+            return string.char(tonumber(c, 16))
+        end)
 end
 
 local function getOpeningText(path)
@@ -132,7 +143,7 @@ function utils.openURL(path)
 end
 
 function utils.promptForFile(...)
-    return fs.openDialog(table.concat({...}, ",")):result()
+    return fs.openDialog(table.concat({ ... }, ",")):result()
 end
 
 function utils.openFile(path)
@@ -163,13 +174,14 @@ function utils.download(url, headers)
         return false, 0, data
     end
 
-    local headersToUse = headers or {
-        ["User-Agent"] = "Olympus-Lua/" .. version .. " (+https://github.com/EverestAPI/Olympus)",
-        ["Accept"] = "*/*"
-    }
+    local headersToUse = headers
+        or {
+            ["User-Agent"] = "Olympus-Lua/" .. version .. " (+https://github.com/EverestAPI/Olympus)",
+            ["Accept"] = "*/*",
+        }
 
     local response, error = request.send(url, {
-        headers = headersToUse
+        headers = headersToUse,
     })
 
     local body, code
@@ -184,10 +196,10 @@ function utils.download(url, headers)
     if response then
         if body and code == 200 then
             return body
-
         elseif code >= 300 and code <= 399 then
             -- "Location" is correct but "location" is what curl sometimes spits out.
-            local redirect = response and (response.headers["Location"] or response.headers["location"] or ""):match("^%s*(.*)%s*$")
+            local redirect = response
+                and (response.headers["Location"] or response.headers["location"] or ""):match("^%s*(.*)%s*$")
             if not redirect then
                 return false, code, body
             end
@@ -314,8 +326,8 @@ function utils.cleanHTML(body)
         { "&nbsp;", " " },
         { "&#151;", "-" },
         { "&#146;", "'" },
-        { "&#147;", "\"" },
-        { "&#148;", "\"" },
+        { "&#147;", '"' },
+        { "&#148;", '"' },
         { "&#150;", "-" },
         { "&#160;", " " },
         { "<hr ?/?>", "\n" },
@@ -342,7 +354,6 @@ end
 
 local launching = {}
 
-
 function utils.launch(path, vanilla, notify, force)
     local key = string.format("%s | %s", path, vanilla and "vanilla" or "everest")
     if launching[key] then
@@ -351,7 +362,6 @@ function utils.launch(path, vanilla, notify, force)
     end
 
     launching[key] = threader.routine(function()
-
         local config = require("config")
 
         if not path then
@@ -401,22 +411,21 @@ function utils.launch(path, vanilla, notify, force)
             end
 
             alert({
-                body = lang.get("celeste_or_something_looking_like_celest") .. (
-    (love.system.getOS() == "Windows" and lang.get("check_the_task_manager")) or
-    (love.system.getOS() == "OS X" and lang.get("check_the_activity_monitor")) or
-    (love.system.getOS() == "Linux" and lang.get("check_htop")) or
-    ("")
-) .. lang.get("do_you_want_to_launch_another_instance_a"),
+                body = lang.get("celeste_or_something_looking_like_celest")
+                    .. ((love.system.getOS() == "Windows" and lang.get("check_the_task_manager")) or (love.system.getOS() == "OS X" and lang.get(
+                        "check_the_activity_monitor"
+                    )) or (love.system.getOS() == "Linux" and lang.get("check_htop")) or "")
+                    .. lang.get("do_you_want_to_launch_another_instance_a"),
                 buttons = {
                     {
                         lang.get("launch"),
                         function(container)
                             utils.launch(path, vanilla, notify, true)
                             container:close(lang.get("ok"))
-                        end
+                        end,
                     },
-                    { lang.get("cancel") }
-                }
+                    { lang.get("cancel") },
+                },
             })
             launching[key] = nil
             return false
@@ -442,9 +451,8 @@ if not ffiStatus or love.system.getOS() ~= "Windows" then
 
     utils.cpUTF8toSYS = nop
     utils.cpSYStoUTF8 = nop
-
 else
-    ffi.cdef[[
+    ffi.cdef([[
         int MultiByteToWideChar(
             unsigned int CodePage,
             int dwFlags,
@@ -463,7 +471,7 @@ else
             char* lpDefaultChar,
             bool* lpUsedDefaultChar
         );
-    ]]
+    ]])
 
     local cpSYS = 0
     local cpUTF8 = 65001
@@ -501,12 +509,11 @@ else
     end
 end
 
-
 -- method to be used in :with(...) in order to center an item vertically
 function utils.verticalCenter(el)
     return uiu.hook(el, {
         layoutLateLazy = function(orig, self)
-        -- Always reflow this child whenever its parent gets reflowed.
+            -- Always reflow this child whenever its parent gets reflowed.
             self:layoutLate()
             self:repaint()
         end,
@@ -515,7 +522,7 @@ function utils.verticalCenter(el)
             local parent = self.parent
             self.realY = math.floor((parent.height - (parent.style:get("padding") or 0) - self.height) / 2)
             orig(self)
-        end
+        end,
     })
 end
 

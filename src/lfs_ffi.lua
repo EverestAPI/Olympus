@@ -22,9 +22,8 @@
     SOFTWARE.
 ]===]
 
-local bit = require "bit"
-local ffi = require "ffi"
-
+local bit = require("bit")
+local ffi = require("ffi")
 
 local pairs = pairs
 local setmetatable = setmetatable
@@ -41,17 +40,18 @@ local ffi_str = ffi.string
 local concat = table.concat
 local has_table_new, new_tab = pcall(require, "table.new")
 if not has_table_new or type(new_tab) ~= "function" then
-    new_tab = function () return {} end
+    new_tab = function()
+        return {}
+    end
 end
-
 
 local _M = {
     _VERSION = "0.1",
 }
 
 -- common utils/constants
-local IS_64_BIT = ffi.abi('64bit')
-local ERANGE = 'Result too large'
+local IS_64_BIT = ffi.abi("64bit")
+local ERANGE = "Result too large"
 
 ffi.cdef([[
     char* strerror(int errnum);
@@ -66,7 +66,7 @@ local OS = ffi.os
 local MAXPATH
 local wchar_t
 local wchar_t_8
-if OS == 'Windows' then
+if OS == "Windows" then
     MAXPATH = 260
     ffi.cdef([[
         typedef int mbstate_t;
@@ -87,15 +87,16 @@ if OS == 'Windows' then
     ]])
 
     function wchar_t(s)
-        local mbstate = ffi_new('mbstate_t[1]')
-        local wcs = ffi_new('wchar_t[?]', #s + 1)
+        local mbstate = ffi_new("mbstate_t[1]")
+        local wcs = ffi_new("wchar_t[?]", #s + 1)
         local i = 0
         local offset = 0
         local len = #s
         while true do
-            local processed = lib.mbrtowc(
-                wcs + i, ffi_cast('const char *', s) + offset, len, mbstate)
-            if processed <= 0 then break end
+            local processed = lib.mbrtowc(wcs + i, ffi_cast("const char *", s) + offset, len, mbstate)
+            if processed <= 0 then
+                break
+            end
             i = i + 1
             offset = offset + processed
             len = len - processed
@@ -103,7 +104,7 @@ if OS == 'Windows' then
         return wcs
     end
 
-    ffi.cdef[[
+    ffi.cdef([[
         int MultiByteToWideChar(
             unsigned int CodePage,
             int dwFlags,
@@ -112,7 +113,7 @@ if OS == 'Windows' then
             wchar_t* lpWideCharStr,
             int cchWideChar
         );
-    ]]
+    ]])
 
     function wchar_t_8(s)
         local length = #s + 1
@@ -126,8 +127,7 @@ if OS == 'Windows' then
         assert(size == length)
         return sW
     end
-
-elseif OS == 'Linux' then
+elseif OS == "Linux" then
     MAXPATH = 4096
 else
     MAXPATH = 1024
@@ -178,8 +178,8 @@ if OS == "Windows" then
     ]])
 
     function _M.chdir(path)
-        if type(path) ~= 'string' then
-            error('path should be a string')
+        if type(path) ~= "string" then
+            error("path should be a string")
         end
         if lib._chdir(path) == 0 then
             return true
@@ -203,8 +203,8 @@ if OS == "Windows" then
     end
 
     function _M.mkdir(path)
-        if type(path) ~= 'string' then
-            error('path should be a string')
+        if type(path) ~= "string" then
+            error("path should be a string")
         end
         if lib._mkdir(path) == 0 then
             return true
@@ -213,8 +213,8 @@ if OS == "Windows" then
     end
 
     function _M.rmdir(path)
-        if type(path) ~= 'string' then
-            error('path should be a string')
+        if type(path) ~= "string" then
+            error("path should be a string")
         end
         if lib._rmdir(path) == 0 then
             return true
@@ -228,7 +228,7 @@ if OS == "Windows" then
         if type(actime) == "number" then
             modtime = modtime or actime
             buf = ffi_new("utimebuf")
-            buf.actime  = actime
+            buf.actime = actime
             buf.modtime = modtime
         end
 
@@ -241,29 +241,27 @@ if OS == "Windows" then
     end
 
     function _M.setmode(file, mode)
-        if io_type(file) ~= 'file' then
+        if io_type(file) ~= "file" then
             error("setmode: invalid file")
         end
-        if mode ~= nil and (mode ~= 'text' and mode ~= 'binary') then
-            error('setmode: invalid mode')
+        if mode ~= nil and (mode ~= "text" and mode ~= "binary") then
+            error("setmode: invalid mode")
         end
-        mode = (mode == 'text') and 0x4000 or 0x8000
+        mode = (mode == "text") and 0x4000 or 0x8000
         local prev_mode = lib._setmode(lib._fileno(file), mode)
         if prev_mode == -1 then
             return nil, errno()
         end
-        return true, (prev_mode == 0x4000) and 'text' or 'binary'
+        return true, (prev_mode == 0x4000) and "text" or "binary"
     end
 
     local function check_is_dir(path)
-        return _M.attributes(path, 'mode') == 'directory' and 1 or 0
+        return _M.attributes(path, "mode") == "directory" and 1 or 0
     end
 
     function _M.link(old, new)
         local is_dir = check_is_dir(old)
-        if lib.CreateSymbolicLinkW(
-                wchar_t(new),
-                wchar_t(old), is_dir) ~= 0 then
+        if lib.CreateSymbolicLinkW(wchar_t(new), wchar_t(old), is_dir) ~= 0 then
             return true
         end
         return nil, errno()
@@ -279,7 +277,7 @@ if OS == "Windows" then
                 uint64_t  time_access;
                 uint64_t  time_write;
                 uint64_t  size;
-                char      name[]] .. MAXPATH ..[[];
+                char      name[]] .. MAXPATH .. [[];
             } _finddata_t;
             int _findfirst64(const char *filespec, _finddata_t *fileinfo);
             int _findnext64(int handle, _finddata_t *fileinfo);
@@ -295,7 +293,7 @@ if OS == "Windows" then
                 uint32_t  time_access;
                 uint32_t  time_write;
                 uint32_t  size;
-                char      name[]] .. MAXPATH ..[[];
+                char      name[]] .. MAXPATH .. [[];
             } _finddata_t;
             int _findfirst32(const char* filespec, _finddata_t* fileinfo);
             int _findnext32(int handle, _finddata_t *fileinfo);
@@ -313,7 +311,7 @@ if OS == "Windows" then
     end
 
     local dir_type = ffi.metatype("struct {int handle;}", {
-        __gc = findclose
+        __gc = findclose,
     })
 
     local function close(dir)
@@ -322,7 +320,9 @@ if OS == "Windows" then
     end
 
     local function iterator(dir)
-        if dir.closed ~= false then error("closed directory") end
+        if dir.closed ~= false then
+            error("closed directory")
+        end
         local entry = ffi_new("_finddata_t")
         if not dir._dentry then
             dir._dentry = ffi_new(dir_type)
@@ -341,18 +341,18 @@ if OS == "Windows" then
         return nil
     end
 
-    local dirmeta = {__index = {
+    local dirmeta = { __index = {
         next = iterator,
         close = close,
-    }}
+    } }
 
     function _M.dir(path)
         if #path > MAXPATH - 2 then
-            error('path too long: ' .. path)
+            error("path too long: " .. path)
         end
         local dir_obj = setmetatable({
-            _pattern = path..'/*',
-            closed  = false,
+            _pattern = path .. "/*",
+            closed = false,
         }, dirmeta)
         return iterator, dir_obj
     end
@@ -394,10 +394,10 @@ if OS == "Windows" then
     end
 
     function _M.lock(filehandle, mode, start, length)
-        if mode ~= 'r' and mode ~= 'w' then
+        if mode ~= "r" and mode ~= "w" then
             error("lock: invalid mode")
         end
-        if io_type(filehandle) ~= 'file' then
+        if io_type(filehandle) ~= "file" then
             error("lock: invalid file")
         end
         local ok, err = lock(filehandle, mode, start, length)
@@ -408,10 +408,10 @@ if OS == "Windows" then
     end
 
     function _M.unlock(filehandle, start, length)
-        if io_type(filehandle) ~= 'file' then
+        if io_type(filehandle) ~= "file" then
             error("unlock: invalid file")
         end
-        local ok, err = lock(filehandle, 'u', start, length)
+        local ok, err = lock(filehandle, "u", start, length)
         if not ok then
             return nil, err
         end
@@ -476,7 +476,7 @@ else
         if type(actime) == "number" then
             modtime = modtime or actime
             buf = ffi_new("struct utimebuf")
-            buf.actime  = actime
+            buf.actime = actime
             buf.modtime = modtime
         end
 
@@ -500,7 +500,7 @@ else
     end
 
     local dirent_def
-    if OS == 'OSX' or OS == 'BSD' then
+    if OS == "OSX" or OS == "BSD" then
         dirent_def = [[
             /* _DARWIN_FEATURE_64_BIT_INODE is NOT defined here? */
             struct dirent {
@@ -538,7 +538,9 @@ else
     end
 
     local function iterator(dir)
-        if dir.closed ~= false then error("closed directory") end
+        if dir.closed ~= false then
+            error("closed directory")
+        end
 
         local entry = lib.readdir(dir._dentry)
         if entry ~= nil then
@@ -549,34 +551,35 @@ else
         end
     end
 
-    local dir_obj_type = ffi.metatype([[
+    local dir_obj_type = ffi.metatype(
+        [[
         struct {
             DIR *_dentry;
             bool closed;
         }
     ]],
-    {__index = {
-        next = iterator,
-        close = close,
-    }, __gc = close
-    })
+        { __index = {
+            next = iterator,
+            close = close,
+        }, __gc = close }
+    )
 
     function _M.dir(path)
         local dentry = lib.opendir(path)
         if dentry == nil then
-            error("cannot open "..path.." : "..errno())
+            error("cannot open " .. path .. " : " .. errno())
         end
         local dir_obj = ffi_new(dir_obj_type)
         dir_obj._dentry = dentry
-        dir_obj.closed = false;
+        dir_obj.closed = false
         return iterator, dir_obj
     end
 
     local SEEK_SET = 0
-    local F_SETLK = (OS == 'Linux') and 6 or 8
+    local F_SETLK = (OS == "Linux") and 6 or 8
     local mode_ltype_map
     local flock_def
-    if OS == 'Linux' then
+    if OS == "Linux" then
         flock_def = [[
             struct flock {
                 short int l_type;
@@ -608,14 +611,14 @@ else
         }
     end
 
-    ffi.cdef(flock_def..[[
+    ffi.cdef(flock_def .. [[
         int fileno(struct FILE *stream);
         int fcntl(int fd, int cmd, ... /* arg */ );
         int unlink(const char *path);
     ]])
 
     local function lock(fd, mode, start, len)
-        local flock = ffi_new('struct flock')
+        local flock = ffi_new("struct flock")
         flock.l_type = mode_ltype_map[mode]
         flock.l_whence = SEEK_SET
         flock.l_start = start or 0
@@ -627,10 +630,10 @@ else
     end
 
     function _M.lock(filehandle, mode, start, length)
-        if mode ~= 'r' and mode ~= 'w' then
+        if mode ~= "r" and mode ~= "w" then
             error("lock: invalid mode")
         end
-        if io_type(filehandle) ~= 'file' then
+        if io_type(filehandle) ~= "file" then
             error("lock: invalid file")
         end
         local fd = lib.fileno(filehandle)
@@ -642,11 +645,11 @@ else
     end
 
     function _M.unlock(filehandle, start, length)
-        if io_type(filehandle) ~= 'file' then
+        if io_type(filehandle) ~= "file" then
             error("unlock: invalid file")
         end
         local fd = lib.fileno(filehandle)
-        local ok, err = lock(fd, 'u', start, length)
+        local ok, err = lock(fd, "u", start, length)
         if not ok then
             return nil, err
         end
@@ -659,7 +662,7 @@ local dir_lock_struct
 local create_lockfile
 local delete_lockfile
 
-if OS == 'Windows' then
+if OS == "Windows" then
     ffi.cdef([[
         typedef const wchar_t* LPCWSTR;
         typedef struct _SECURITY_ATTRIBUTES {
@@ -685,22 +688,22 @@ if OS == 'Windows' then
     local CREATE_NEW = 1
     local FILE_NORMAL_DELETE_ON_CLOSE = 0x04000080
 
-    dir_lock_struct = 'struct {void *lockname;}'
+    dir_lock_struct = "struct {void *lockname;}"
 
     function create_lockfile(dir_lock, _, lockname)
         lockname = wchar_t(lockname)
-        dir_lock.lockname = lib.CreateFileW(lockname, GENERIC_WRITE, 0, nil, CREATE_NEW,
-                FILE_NORMAL_DELETE_ON_CLOSE, nil)
-        return dir_lock.lockname ~= ffi_cast('void*', -1)
+        dir_lock.lockname =
+            lib.CreateFileW(lockname, GENERIC_WRITE, 0, nil, CREATE_NEW, FILE_NORMAL_DELETE_ON_CLOSE, nil)
+        return dir_lock.lockname ~= ffi_cast("void*", -1)
     end
 
     function delete_lockfile(dir_lock)
         return lib.CloseHandle(dir_lock.lockname)
     end
 else
-    dir_lock_struct = 'struct {char *lockname;}'
+    dir_lock_struct = "struct {char *lockname;}"
     function create_lockfile(dir_lock, path, lockname)
-        dir_lock.lockname = ffi_new('char[?]', #lockname + 1, lockname)
+        dir_lock.lockname = ffi_new("char[?]", #lockname + 1, lockname)
         return lib.symlink(path, lockname) == 0
     end
 
@@ -717,20 +720,20 @@ local function unlock_dir(dir_lock)
     return true
 end
 
-local dir_lock_type = ffi.metatype(dir_lock_struct,
-    {__gc = unlock_dir,
+local dir_lock_type = ffi.metatype(dir_lock_struct, {
+    __gc = unlock_dir,
     __index = {
         free = unlock_dir,
         create_lockfile = create_lockfile,
         delete_lockfile = delete_lockfile,
-    }}
-)
+    },
+})
 
 function _M.lock_dir(path, _)
     -- It's interesting that the lock_dir from vanilla lfs just ignores second paramter.
     -- So, I follow this behavior too :)
     local dir_lock = ffi_new(dir_lock_type)
-    local lockname = path .. '/lockfile.lfs'
+    local lockname = path .. "/lockfile.lfs"
     if not dir_lock:create_lockfile(path, lockname) then
         return nil, errno()
     end
@@ -740,7 +743,7 @@ end
 -- stat related
 local stat_func
 local lstat_func
-if OS == 'Linux' then
+if OS == "Linux" then
     ffi.cdef([[
         long syscall(int number, ...);
     ]])
@@ -748,7 +751,7 @@ if OS == 'Linux' then
     -- Taken from justincormack/ljsyscall
     local stat_syscall_num
     local lstat_syscall_num
-    if ARCH == 'x64' then
+    if ARCH == "x64" then
         ffi.cdef([[
             typedef struct {
                 unsigned long   st_dev;
@@ -773,7 +776,7 @@ if OS == 'Linux' then
         ]])
         stat_syscall_num = 4
         lstat_syscall_num = 6
-    elseif ARCH == 'x86' then
+    elseif ARCH == "x86" then
         ffi.cdef([[
             typedef struct {
                 unsigned long long      st_dev;
@@ -799,7 +802,7 @@ if OS == 'Linux' then
         ]])
         stat_syscall_num = IS_64_BIT and 106 or 195
         lstat_syscall_num = IS_64_BIT and 107 or 196
-    elseif ARCH == 'arm' or ARCH == 'arm64' then
+    elseif ARCH == "arm" or ARCH == "arm64" then
         if IS_64_BIT then
             ffi.cdef([[
                 typedef struct {
@@ -854,7 +857,7 @@ if OS == 'Linux' then
             stat_syscall_num = 195
             lstat_syscall_num = 196
         end
-    elseif ARCH == 'ppc' or ARCH == 'ppcspe' then
+    elseif ARCH == "ppc" or ARCH == "ppcspe" then
         ffi.cdef([[
             typedef struct {
                 unsigned long long st_dev;
@@ -881,7 +884,7 @@ if OS == 'Linux' then
         ]])
         stat_syscall_num = IS_64_BIT and 106 or 195
         lstat_syscall_num = IS_64_BIT and 107 or 196
-    elseif ARCH == 'mips' or ARCH == 'mipsel' then
+    elseif ARCH == "mips" or ARCH == "mipsel" then
         ffi.cdef([[
             typedef struct {
                 unsigned long   st_dev;
@@ -918,11 +921,19 @@ if OS == 'Linux' then
             return lib.syscall(lstat_syscall_num, filepath, buf)
         end
     else
-        ffi.cdef('typedef struct {} stat;')
-        stat_func = function() error('TODO: support other Linux architecture (' .. (IS_64_BIT and "64bit" or "32bit") .. " " .. tostring(ARCH) .. ')') end
+        ffi.cdef("typedef struct {} stat;")
+        stat_func = function()
+            error(
+                "TODO: support other Linux architecture ("
+                    .. (IS_64_BIT and "64bit" or "32bit")
+                    .. " "
+                    .. tostring(ARCH)
+                    .. ")"
+            )
+        end
         lstat_func = stat_func
     end
-elseif OS == 'Windows' then
+elseif OS == "Windows" then
     ffi.cdef([[
         typedef struct {
             unsigned int        st_dev;
@@ -944,7 +955,7 @@ elseif OS == 'Windows' then
         return lib._wstat64(wchar_t_8(path), buffer)
     end
     lstat_func = stat_func
-elseif OS == 'OSX' then
+elseif OS == "OSX" then
     ffi.cdef([[
         struct timespec {
             time_t tv_sec;
@@ -976,35 +987,39 @@ elseif OS == 'OSX' then
     stat_func = lib.stat64
     lstat_func = lib.lstat64
 else
-    ffi.cdef('typedef struct {} stat;')
-    stat_func = function() error('TODO: support other posix system (' .. (IS_64_BIT and "64bit" or "32bit") .. " " .. tostring(ARCH) .. ')') end
+    ffi.cdef("typedef struct {} stat;")
+    stat_func = function()
+        error(
+            "TODO: support other posix system (" .. (IS_64_BIT and "64bit" or "32bit") .. " " .. tostring(ARCH) .. ")"
+        )
+    end
     lstat_func = stat_func
 end
 
 local STAT = {
-    FMT   = 0xF000,
+    FMT = 0xF000,
     FSOCK = 0xC000,
-    FLNK  = 0xA000,
-    FREG  = 0x8000,
-    FBLK  = 0x6000,
-    FDIR  = 0x4000,
-    FCHR  = 0x2000,
-    FIFO  = 0x1000,
+    FLNK = 0xA000,
+    FREG = 0x8000,
+    FBLK = 0x6000,
+    FDIR = 0x4000,
+    FCHR = 0x2000,
+    FIFO = 0x1000,
 }
 
 local ftype_name_map = {
-    [STAT.FREG]  = 'file',
-    [STAT.FDIR]  = 'directory',
-    [STAT.FLNK]  = 'link',
-    [STAT.FSOCK] = 'socket',
-    [STAT.FCHR]  = 'char device',
-    [STAT.FBLK]  = "block device",
-    [STAT.FIFO]  = "named pipe",
+    [STAT.FREG] = "file",
+    [STAT.FDIR] = "directory",
+    [STAT.FLNK] = "link",
+    [STAT.FSOCK] = "socket",
+    [STAT.FCHR] = "char device",
+    [STAT.FBLK] = "block device",
+    [STAT.FIFO] = "named pipe",
 }
 
 local function mode_to_ftype(mode)
     local ftype = band(mode, STAT.FMT)
-    return ftype_name_map[ftype] or 'other'
+    return ftype_name_map[ftype] or "other"
 end
 
 local function mode_to_perm(mode)
@@ -1013,9 +1028,9 @@ local function mode_to_perm(mode)
     local i = 9
     while i > 0 do
         local perm_bit = band(perm_bits, 7)
-        perm[i] = (band(perm_bit, 1) > 0 and 'x' or '-')
-        perm[i-1] = (band(perm_bit, 2) > 0 and 'w' or '-')
-        perm[i-2] = (band(perm_bit, 4) > 0 and 'r' or '-')
+        perm[i] = (band(perm_bit, 1) > 0 and "x" or "-")
+        perm[i - 1] = (band(perm_bit, 2) > 0 and "w" or "-")
+        perm[i - 2] = (band(perm_bit, 4) > 0 and "r" or "-")
         i = i - 3
         perm_bits = rshift(perm_bits, 3)
     end
@@ -1031,34 +1046,62 @@ local function time_or_timespec(time, timespec)
 end
 
 local attr_handlers = {
-    access = function(st) return time_or_timespec(st.st_atime, st.st_atimespec) end,
-    blksize = function(st) return tonumber(st.st_blksize) end,
-    blocks = function(st) return tonumber(st.st_blocks) end,
-    change = function(st) return time_or_timespec(st.st_ctime, st.st_ctimespec) end,
-    dev = function(st) return tonumber(st.st_dev) end,
-    gid = function(st) return tonumber(st.st_gid) end,
-    ino = function(st) return tonumber(st.st_ino) end,
-    mode = function(st) return mode_to_ftype(st.st_mode) end,
-    modification = function(st) return time_or_timespec(st.st_mtime, st.st_mtimespec) end,
-    nlink = function(st) return tonumber(st.st_nlink) end,
-    permissions = function(st) return mode_to_perm(st.st_mode) end,
-    rdev = function(st) return tonumber(st.st_rdev) end,
-    size = function(st) return tonumber(st.st_size) end,
-    uid = function(st) return tonumber(st.st_uid) end,
+    access = function(st)
+        return time_or_timespec(st.st_atime, st.st_atimespec)
+    end,
+    blksize = function(st)
+        return tonumber(st.st_blksize)
+    end,
+    blocks = function(st)
+        return tonumber(st.st_blocks)
+    end,
+    change = function(st)
+        return time_or_timespec(st.st_ctime, st.st_ctimespec)
+    end,
+    dev = function(st)
+        return tonumber(st.st_dev)
+    end,
+    gid = function(st)
+        return tonumber(st.st_gid)
+    end,
+    ino = function(st)
+        return tonumber(st.st_ino)
+    end,
+    mode = function(st)
+        return mode_to_ftype(st.st_mode)
+    end,
+    modification = function(st)
+        return time_or_timespec(st.st_mtime, st.st_mtimespec)
+    end,
+    nlink = function(st)
+        return tonumber(st.st_nlink)
+    end,
+    permissions = function(st)
+        return mode_to_perm(st.st_mode)
+    end,
+    rdev = function(st)
+        return tonumber(st.st_rdev)
+    end,
+    size = function(st)
+        return tonumber(st.st_size)
+    end,
+    uid = function(st)
+        return tonumber(st.st_uid)
+    end,
 }
 
 -- Add target field for symlinkattributes, which is the absolute path of linked target
 local get_link_target_path
-if OS == 'Windows' then
+if OS == "Windows" then
     function get_link_target_path()
         return nil
     end
 else
-    ffi.cdef('unsigned long readlink(const char *path, char *buf, size_t bufsize);')
+    ffi.cdef("unsigned long readlink(const char *path, char *buf, size_t bufsize);")
     function get_link_target_path(link_path)
         local size = MAXPATH
         while true do
-            local buf = ffi_new('char[?]', size)
+            local buf = ffi_new("char[?]", size)
             local read = lib.readlink(link_path, buf, size)
             if read == -1 then
                 return nil, errno()
@@ -1075,9 +1118,9 @@ local mt = {
     __index = function(self, attr_name)
         local func = attr_handlers[attr_name]
         return func and func(self)
-    end
+    end,
 }
-local stat_type = ffi.metatype('stat', mt)
+local stat_type = ffi.metatype("stat", mt)
 
 local function attributes(filepath, attr, follow_symlink)
     local buf = ffi_new(stat_type)
@@ -1087,9 +1130,9 @@ local function attributes(filepath, attr, follow_symlink)
     end
 
     local atype = type(attr)
-    if atype == 'string' then
+    if atype == "string" then
         local value
-        if attr == 'target' and not follow_symlink then
+        if attr == "target" and not follow_symlink then
             value = get_link_target_path(filepath)
         else
             value = buf[attr]
@@ -1099,7 +1142,7 @@ local function attributes(filepath, attr, follow_symlink)
         end
         return value
     else
-        local tab = (atype == 'table') and attr or {}
+        local tab = (atype == "table") and attr or {}
         for k, _ in pairs(attr_handlers) do
             tab[k] = buf[k]
         end

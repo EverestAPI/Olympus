@@ -3,12 +3,28 @@
 local serialize = {}
 
 local keywords = {
-    ["and"] = true, ["break"] = true, ["do"] = true, ["else"] = true,
-    ["elseif"] = true, ["end"] = true, ["false"] = true, ["for"] = true,
-    ["function"] = true, ["goto"] = true, ["if"] = true, ["in"] = true,
-    ["local"] = true, ["nil"] = true, ["not"] = true, ["or"] = true,
-    ["repeat"] = true, ["return"] = true, ["then"] = true, ["true"] = true,
-    ["until"] = true, ["while"] = true
+    ["and"] = true,
+    ["break"] = true,
+    ["do"] = true,
+    ["else"] = true,
+    ["elseif"] = true,
+    ["end"] = true,
+    ["false"] = true,
+    ["for"] = true,
+    ["function"] = true,
+    ["goto"] = true,
+    ["if"] = true,
+    ["in"] = true,
+    ["local"] = true,
+    ["nil"] = true,
+    ["not"] = true,
+    ["or"] = true,
+    ["repeat"] = true,
+    ["return"] = true,
+    ["then"] = true,
+    ["true"] = true,
+    ["until"] = true,
+    ["while"] = true,
 }
 
 local variablePattern = "^[%a_][%w_]*$"
@@ -63,11 +79,9 @@ function serialize.serialize(t, pretty, seen, depth, success)
         if keywords[k] or not string.match(k, variablePattern) then
             if ktyp == "string" then
                 key = "[" .. string.format("%q", k) .. "]"
-
             elseif ktyp == "number" then
                 if numIndices > length then
                     key = "[" .. tonumber(k) .. "]"
-
                 else
                     key = ""
                 end
@@ -76,37 +90,28 @@ function serialize.serialize(t, pretty, seen, depth, success)
 
         if vtyp == "nil" then
             value = "nil"
-
         elseif vtyp == "boolean" then
             value = value and "true" or "false"
-
         elseif vtyp == "number" then
             if value ~= value then
                 value = "0 / 0"
-
             elseif value == math.huge then
                 value = "math.huge"
-
             elseif value == -math.huge then
                 value = "-math.huge"
-
             else
                 value = tostring(value)
             end
-
         elseif vtyp == "table" then
             if not seen[value] then
                 seen[value] = true
                 success, value = serialize.serialize(value, pretty, seen, depth + 1, success)
-
             else
                 success = false
                 value = tostring(value)
             end
-
         elseif vtyp == "string" then
-            value = string.format("%q", value):gsub("\\\n","\\n")
-
+            value = string.format("%q", value):gsub("\\\n", "\\n")
         else
             value = tostring(value)
             success = false

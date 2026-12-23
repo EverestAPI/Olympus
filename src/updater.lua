@@ -18,13 +18,12 @@ if userOS == "Linux" then
     local sourceAttrs = fs.attributes(love.filesystem.getSource())
 
     if sourceAttrs and sourceAttrs.permissions:match("rw.......") then
-        ffi.cdef[[
+        ffi.cdef([[
             int getuid();
             int geteuid();
-        ]]
+        ]])
         local owner = tonumber(sourceAttrs.uid)
         updater.available = owner == tonumber(ffi.C.getuid()) or owner == tonumber(ffi.C.geteuid())
-
     else
         updater.available = false
     end
@@ -33,11 +32,9 @@ if userOS == "Linux" then
     if fs.isFile("/.flatpak-info") then
         updater.available = false
     end
-
 else
     updater.available = true
 end
-
 
 function updater.check(auto)
     if not updater.available then
@@ -71,7 +68,8 @@ function updater.check(auto)
         updatebtn:reflow()
 
         local utilsAsync = threader.wrap("utils")
-        local builds, buildsError = utilsAsync.downloadJSON("https://dev.azure.com/EverestAPI/Olympus/_apis/build/builds"):result()
+        local builds, buildsError =
+            utilsAsync.downloadJSON("https://dev.azure.com/EverestAPI/Olympus/_apis/build/builds"):result()
 
         if not builds then
             notify(lang.get("error_downloading_builds_list") .. tostring(buildsError))
@@ -86,17 +84,19 @@ function updater.check(auto)
         for bi = 1, #builds do
             local build = builds[bi]
 
-            if (build.status == "completed" or build.status == "succeeded") and (build.reason == "manual" or build.reason == "individualCI") then
+            if
+                (build.status == "completed" or build.status == "succeeded")
+                and (build.reason == "manual" or build.reason == "individualCI")
+            then
                 local id = build.id
                 local branch = build.sourceBranch:gsub("refs/heads/", "")
                 if id <= idOld then
                     break
-
                 elseif config.updates:match(branch, 1, false) then
                     local latest = {
                         id = id,
                         branch = branch,
-                        version = build.buildNumber
+                        version = build.buildNumber,
                     }
                     updater.latest = latest
 
@@ -109,12 +109,15 @@ function updater.check(auto)
                         alert({
                             body = "One does not simply update a devbuild.",
                             buttons = {
-                                { lang.get("ok"), function(container)
-                                    if love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift") then
-                                        updater.update(tostring(build.id))
-                                    end
-                                    container:close(lang.get("ok"))
-                                end }
+                                {
+                                    lang.get("ok"),
+                                    function(container)
+                                        if love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift") then
+                                            updater.update(tostring(build.id))
+                                        end
+                                        container:close(lang.get("ok"))
+                                    end,
+                                },
                             },
                             init = function(container)
                                 container:findChild("buttons").children[1]:hook({
@@ -125,34 +128,56 @@ function updater.check(auto)
                                         else
                                             self.text = "OK"
                                         end
-                                    end
+                                    end,
                                 })
-                            end
+                            end,
                         })
                     end
 
                     if auto then
                         alert({
-                            body = string.format(lang.get("there_is_a_new_version_available_update"), build.buildNumber),
+                            body = string.format(
+                                lang.get("there_is_a_new_version_available_update"),
+                                build.buildNumber
+                            ),
                             buttons = {
-                                { lang.get("yes"), function(container)
-                                    cb()
-                                    container:close(lang.get("ok"))
-                                end},
-                                { lang.get("no") }
-                            }
+                                {
+                                    lang.get("yes"),
+                                    function(container)
+                                        cb()
+                                        container:close(lang.get("ok"))
+                                    end,
+                                },
+                                { lang.get("no") },
+                            },
                         })
                     else
                         notify(string.format(lang.get("there_is_a_new_version_available"), build.buildNumber))
                     end
 
-                    local changelogTask = utilsAsync.download(string.format("https://raw.githubusercontent.com/EverestAPI/Olympus/%s/changelog.txt", build.sourceVersion))
+                    local changelogTask = utilsAsync.download(
+                        string.format(
+                            "https://raw.githubusercontent.com/EverestAPI/Olympus/%s/changelog.txt",
+                            build.sourceVersion
+                        )
+                    )
 
                     local function setChangelog(changelogText)
-                        changelog.text = {{ 1, 1, 1, 1 },
-                            lang.get("currently_installed_n") .. versionOld, { 1, 1, 1, 0.5 }, "-" .. extraOld .. "\n\n", { 1, 1, 1, 1 },
-                            lang.get("newest_available_n") .. build.buildNumber, { 1, 1, 1, 0.5 }, string.format("-azure-%s-%s", build.id, build.sourceVersion and build.sourceVersion:sub(1, 5) or "?????") .. "\n\n", { 1, 1, 1, 1 },
-                            lang.get("changelog_n") .. changelogText
+                        changelog.text = {
+                            { 1, 1, 1, 1 },
+                            lang.get("currently_installed_n") .. versionOld,
+                            { 1, 1, 1, 0.5 },
+                            "-" .. extraOld .. "\n\n",
+                            { 1, 1, 1, 1 },
+                            lang.get("newest_available_n") .. build.buildNumber,
+                            { 1, 1, 1, 0.5 },
+                            string.format(
+                                "-azure-%s-%s",
+                                build.id,
+                                build.sourceVersion and build.sourceVersion:sub(1, 5) or "?????"
+                            ) .. "\n\n",
+                            { 1, 1, 1, 1 },
+                            lang.get("changelog_n") .. changelogText,
                         }
                     end
 
@@ -178,9 +203,13 @@ function updater.check(auto)
             end
         end
 
-        changelog.text = {{ 1, 1, 1, 1 },
-            lang.get("currently_installed_n") .. versionOld, { 1, 1, 1, 0.5 }, "-" .. extraOld .. "\n\n", { 1, 1, 1, 1 },
-            lang.get("no_updates_found")
+        changelog.text = {
+            { 1, 1, 1, 1 },
+            lang.get("currently_installed_n") .. versionOld,
+            { 1, 1, 1, 0.5 },
+            "-" .. extraOld .. "\n\n",
+            { 1, 1, 1, 1 },
+            lang.get("no_updates_found"),
         }
         updatebtn.enabled = false
         updatebtn:reflow()
@@ -189,7 +218,6 @@ function updater.check(auto)
     end)
     return updater.checking
 end
-
 
 function updater.update(id)
     if not updater.available then
@@ -211,11 +239,10 @@ function updater.update(id)
                 function()
                     sharp.restart(love.filesystem.getSource()):result()
                     love.event.quit()
-                end
-            }
+                end,
+            },
         })
     end)
 end
-
 
 return updater

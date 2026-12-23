@@ -9,7 +9,7 @@ local physfs = {}
 local ffi = require("ffi")
 local l = ffi.os == "Windows" and ffi.load("love") or ffi.C
 
-ffi.cdef [[
+ffi.cdef([[
     int PHYSFS_mount(const char *newDir, const char *mountPoint, int appendToPath);
     int PHYSFS_unmount(const char *oldDir);
     int PHYSFS_mkdir(const char *dirName);
@@ -19,7 +19,7 @@ ffi.cdef [[
     char** PHYSFS_getSearchPath();
     void PHYSFS_freeList(void *listVar);
     int PHYSFS_init();
-]]
+]])
 
 l.PHYSFS_init()
 

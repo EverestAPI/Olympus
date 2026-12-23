@@ -54,7 +54,6 @@ function tooltipHandler.tooltipWindowUpdate(orig, self, dt)
     if not waitedEnough then
         if cursorX == lastX and cursorY == lastY then
             waitedDuration = waitedDuration + dt
-
         else
             lastX, lastY = cursorX, cursorY
             waitedDuration = 0
@@ -75,7 +74,6 @@ function tooltipHandler.tooltipWindowUpdate(orig, self, dt)
 
             targetElement = hovered
             tooltipExists = not not tooltipText
-
         else
             targetElement = false
             tooltipExists = false
@@ -84,7 +82,6 @@ function tooltipHandler.tooltipWindowUpdate(orig, self, dt)
 
     if tooltipExists and waitedEnough then
         moveWindow(tooltipWindow, cursorX, cursorY - tooltipWindow.height)
-
     elseif tooltipWindow.x ~= -1024 or tooltipWindow.y ~= -1024 then
         moveWindow(tooltipWindow, -1024, -1024, false)
     end
@@ -93,13 +90,15 @@ end
 function tooltipHandler.getTooltipWindow()
     if not tooltipWindow then
         tooltipWindow = uie.panel({
-            uie.label("Test")
-        }):with({
-            interactive = -2,
-            updateHidden = true
-        }):hook({
-            update = tooltipHandler.tooltipWindowUpdate
+            uie.label("Test"),
         })
+            :with({
+                interactive = -2,
+                updateHidden = true,
+            })
+            :hook({
+                update = tooltipHandler.tooltipWindowUpdate,
+            })
     end
 
     return tooltipWindow
