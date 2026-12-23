@@ -1,4 +1,4 @@
--- See https://github.com/CelestialCartographers/Loenn/blob/master/src/fast_unpack.lua
+-- See https://github.com/CelestialCartographers/Loenn/blob/master/src/lib/fast_unpack.lua
 
 --[==[
 

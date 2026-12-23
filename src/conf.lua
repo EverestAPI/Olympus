@@ -87,8 +87,6 @@ else
 end
 
 
-love.filesystem.setRequirePath(love.filesystem.getRequirePath() .. ";xml2lua/?.lua")
-
 require("prethread")({
     meta = {
         id = "main"
