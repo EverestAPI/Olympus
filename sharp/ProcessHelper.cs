@@ -30,8 +30,7 @@ namespace Olympus {
                     err = process.StandardError.ReadToEnd().Trim();
                     return process.StandardOutput.ReadToEnd().Trim();
                 }
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 log.Error($"Reading from process \"{name}\" \"{args}\" failed:" + e);
                 err = "";
                 return "";
@@ -49,8 +48,7 @@ namespace Olympus {
                     process.WaitForExit(timeout);
                     return result;
                 }
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 log.Error($"Reading from process \"{name}\" \"{args}\" failed: " + e);
                 err = "";
                 return "";

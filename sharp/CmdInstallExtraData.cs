@@ -21,10 +21,12 @@ namespace Olympus {
 
             yield return Status($"Downloading {url} to {path}", false, "download", false);
             string tmp = path + ".part";
-            if (File.Exists(tmp))
+            if (File.Exists(tmp)) {
                 File.Delete(tmp);
-            using (FileStream stream = File.Open(tmp, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+            }
+            using (FileStream stream = File.Open(tmp, FileMode.Create, FileAccess.ReadWrite, FileShare.None)) {
                 yield return Download(url, 0, stream);
+            }
             File.Move(tmp, path);
         }
 

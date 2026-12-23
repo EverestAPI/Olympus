@@ -14,7 +14,6 @@ namespace Olympus {
             // FIXME: This can hang on some macOS machines, but running ps in terminal works?! Further debugging required!
             return null;
 #else
-
             procname = procname.ToLowerInvariant();
 
 #if !WIN32
@@ -25,22 +24,24 @@ namespace Olympus {
                 out _
             ).Trim().Split('\n').FirstOrDefault(p => (string.IsNullOrEmpty(root) || p.Contains(root)) && p.ToLowerInvariant().Contains(procname))?.Trim();
 
-            if (string.IsNullOrEmpty(path))
+            if (string.IsNullOrEmpty(path)) {
                 return null;
+            }
 
             int indexOfCeleste = path.ToLowerInvariant().IndexOf(procname, StringComparison.InvariantCulture);
             int indexOfEnd = path.LastIndexOf(Path.DirectorySeparatorChar, indexOfCeleste);
-            if (indexOfEnd < 0)
+            if (indexOfEnd < 0) {
                 indexOfEnd = path.Length;
+            }
             return path.Substring(0, indexOfEnd);
 #else
-
             string procsuffix = Path.DirectorySeparatorChar + procname + ".exe";
             try {
                 foreach (Process p in Process.GetProcesses()) {
                     try {
-                        if (!p.ProcessName.ToLowerInvariant().Contains(procname))
+                        if (!p.ProcessName.ToLowerInvariant().Contains(procname)) {
                             continue;
+                        }
                         string path = p.MainModule?.FileName;
                         if (!string.IsNullOrEmpty(path) &&
                             (string.IsNullOrEmpty(root) || path.Contains(root)) &&

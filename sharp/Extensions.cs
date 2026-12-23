@@ -6,9 +6,11 @@ namespace Olympus {
     public static class Extensions {
 
         public static bool ReadLineUntil(this TextReader reader, string wanted) {
-            for (string line; (line = reader.ReadLine()?.TrimEnd()) != null;)
-                if (line == wanted)
+            for (string line; (line = reader.ReadLine()?.TrimEnd()) != null;) {
+                if (line == wanted) {
                     return true;
+                }
+            }
             return false;
         }
 

@@ -80,8 +80,9 @@ namespace Olympus {
 
             RootDirectory = Path.GetDirectoryName(Environment.CurrentDirectory);
             ConfigDirectory = Environment.GetEnvironmentVariable("OLYMPUS_CONFIG");
-            if (string.IsNullOrEmpty(ConfigDirectory) || !Directory.Exists(ConfigDirectory))
+            if (string.IsNullOrEmpty(ConfigDirectory) || !Directory.Exists(ConfigDirectory)) {
                 ConfigDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Olympus");
+            }
             log.Debug("root directory = " + RootDirectory);
 
             if (Type.GetType("Mono.Runtime") != null) {
@@ -95,8 +96,8 @@ namespace Olympus {
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
 
 #if WIN32
-            if (args.Length >= 1 && args[0] == "--uninstall") {
-                new CmdWin32AppUninstall().Run(args.Length >= 2 && args[1] == "--quiet");
+            if ((args.Length >= 1) && (args[0] == "--uninstall")) {
+                new CmdWin32AppUninstall().Run((args.Length >= 2) && (args[1] == "--quiet"));
                 return;
             }
 #endif
@@ -130,7 +131,7 @@ namespace Olympus {
             if (parentProc != null) {
                 Thread killswitch = new Thread(() => {
                     try {
-                        while (!parentProc.HasExited && parentProc.Id == parentProcID) {
+                        while (!parentProc.HasExited && (parentProc.Id == parentProcID)) {
                             Thread.Yield();
                             Thread.Sleep(1000);
                         }
@@ -148,7 +149,7 @@ namespace Olympus {
             Cmds.Init();
 
             try {
-                while ((parentProc != null && !parentProc.HasExited && parentProc.Id == parentProcID) || parentProc == null) {
+                while (((parentProc != null) && !parentProc.HasExited && (parentProc.Id == parentProcID)) || (parentProc == null)) {
                     TcpClient client = listener.AcceptTcpClient();
                     try {
                         string ep = client.Client.RemoteEndPoint.ToString();
@@ -159,19 +160,23 @@ namespace Olympus {
 
                         MessageContext ctx = new MessageContext();
 
-                        lock (Cache)
-                            foreach (Message msg in Cache.Values)
+                        lock (Cache) {
+                            foreach (Message msg in Cache.Values) {
                                 ctx.Reply(msg);
+                            }
+                        }
 
                         Thread threadW = new Thread(() => {
                             try {
-                                using (StreamWriter writer = new StreamWriter(stream, UTF8NoBOM))
+                                using (StreamWriter writer = new StreamWriter(stream, UTF8NoBOM)) {
                                     WriteLoop(parentProc, ctx, writer, verbose);
+                                }
                             } catch (Exception e) {
-                                if (e is ObjectDisposedException)
+                                if (e is ObjectDisposedException) {
                                     log.Error($"Failed writing to {ep}: {e.GetType()}: {e.Message}");
-                                else
+                                } else {
                                     log.Error($"[sharp] Failed writing to {ep}: {e}");
+                                }
                                 client.Close();
                             } finally {
                                 ctx.Dispose();
@@ -183,13 +188,15 @@ namespace Olympus {
 
                         Thread threadR = new Thread(() => {
                             try {
-                                using (StreamReader reader = new StreamReader(stream, UTF8NoBOM))
+                                using (StreamReader reader = new StreamReader(stream, UTF8NoBOM)) {
                                     ReadLoop(parentProc, ctx, reader, verbose);
+                                }
                             } catch (Exception e) {
-                                if (e is ObjectDisposedException)
+                                if (e is ObjectDisposedException) {
                                     log.Error($"Failed reading from {ep}: {e.GetType()}: {e.Message}");
-                                else
+                                } else {
                                     log.Error($"Failed reading from {ep}: {e}");
+                                }
                                 client.Close();
                             } finally {
                                 ctx.Dispose();
@@ -223,13 +230,13 @@ namespace Olympus {
         }
 
         public static void WriteLoop(Process parentProc, MessageContext ctx, StreamWriter writer, bool verbose, char delimiter = '\0') {
-            JsonSerializer jsonSerializer = new JsonSerializer() {
+            JsonSerializer jsonSerializer = new JsonSerializer {
                 Formatting = Formatting.None,
                 NullValueHandling = NullValueHandling.Ignore
             };
 
             using (JsonTextWriter jsonWriter = new JsonTextWriter(writer)) {
-                for (Message msg = null; !(parentProc?.HasExited ?? false) && (msg = ctx.WaitForNext()) != null;) {
+                for (Message msg = null; !(parentProc?.HasExited ?? false) && ((msg = ctx.WaitForNext()) != null);) {
                     if (msg.Value is IEnumerator enumerator) {
                         log.Info($"New CmdTask: {msg.UID}");
                         CmdTasks.Add(new CmdTask(msg.UID, enumerator));
@@ -262,26 +269,30 @@ namespace Olympus {
             while (!(parentProc?.HasExited ?? false)) {
                 // Commands from Olympus come in pairs of two objects:
 
-                if (verbose)
+                if (verbose) {
                     log.Debug("waiting next command");
+                }
 
                 // Unique ID
                 string uid = JsonConvert.DeserializeObject<string>(reader.ReadTerminatedString(delimiter));
-                if (verbose)
+                if (verbose) {
                     log.Debug($"Receiving command {uid}");
+                }
 
                 // Command ID
                 string cid = JsonConvert.DeserializeObject<string>(reader.ReadTerminatedString(delimiter)).ToLowerInvariant();
                 if (cid == "_ack") {
                     reader.ReadTerminatedString(delimiter);
-                    if (verbose)
+                    if (verbose) {
                         log.Debug($"Ack'd command {uid}");
-                    lock (Cache)
+                    }
+                    lock (Cache) {
                         if (Cache.ContainsKey(uid)) {
                             Cache.Remove(uid);
                         } else {
                             log.Warning($"Ack'd command that was already ack'd {uid}");
                         }
+                    }
                     continue;
                 }
 
@@ -291,7 +302,7 @@ namespace Olympus {
                     continue;
                 }
 
-                Message msg = new Message() {
+                Message msg = new Message {
                     UID = uid,
                     CID = cid
                 };
@@ -305,16 +316,18 @@ namespace Olympus {
                     continue;
                 }
 
-                if (verbose)
+                if (verbose) {
                     log.Debug($"Parsing args for {cid}");
+                }
 
                 // Payload
                 string inputJson = reader.ReadTerminatedString(delimiter);
                 object input = cmd.InputType == null ? null : cmd.ParseInputTuple(JObject.Parse(inputJson));
                 object output;
                 try {
-                    if (verbose || cmd.LogRun)
+                    if (verbose || cmd.LogRun) {
                         log.Debug($"Executing {cid}");
+                    }
                     if (cmd.Taskable) {
                         output = Task.Run(() => cmd.Run(input));
                     } else {
@@ -339,15 +352,17 @@ namespace Olympus {
                         }
 
                         msg.Value = t.Result;
-                        lock (Cache)
+                        lock (Cache) {
                             Cache[uid] = msg;
+                        }
                         ctx.Reply(msg);
                     });
 
                 } else {
                     msg.Value = output;
-                    lock (Cache)
+                    lock (Cache) {
                         Cache[uid] = msg;
+                    }
                     ctx.Reply(msg);
                 }
             }
@@ -382,7 +397,9 @@ namespace Olympus {
             public bool Disposed;
 
             public MessageContext() {
-                EventWaitHandles = new WaitHandle[] { Event };
+                EventWaitHandles = new WaitHandle[] {
+                    Event
+                };
             }
 
             public void Reply(Message msg) {
@@ -390,14 +407,14 @@ namespace Olympus {
 
                 try {
                     Event.Set();
-                }
-                catch {
+                } catch {
                 }
             }
 
             public Message WaitForNext() {
-                if (Queue.TryDequeue(out Message msg))
+                if (Queue.TryDequeue(out Message msg)) {
                     return msg;
+                }
 
                 while (!Disposed) {
                     try {
@@ -421,8 +438,9 @@ namespace Olympus {
             }
 
             public void Dispose() {
-                if (Disposed)
+                if (Disposed) {
                     return;
+                }
                 Disposed = true;
 
                 Event.Set();
@@ -431,8 +449,7 @@ namespace Olympus {
         }
 
         public class Message {
-            [NonSerialized]
-            public string CID;
+            [NonSerialized] public string CID;
             public string UID;
             public object Value;
             public string Error;

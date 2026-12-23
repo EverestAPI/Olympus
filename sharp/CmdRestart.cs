@@ -13,10 +13,11 @@ namespace Olympus {
             Process process = new Process();
 
             if (Path.GetExtension(exe) == ".love") {
-                if (File.Exists(Path.ChangeExtension(exe, ".sh")))
+                if (File.Exists(Path.ChangeExtension(exe, ".sh"))) {
                     exe = Path.ChangeExtension(exe, ".sh");
-                else if (File.Exists(Path.ChangeExtension(exe, null)))
+                } else if (File.Exists(Path.ChangeExtension(exe, null))) {
                     exe = Path.ChangeExtension(exe, null);
+                }
             }
 
             process.StartInfo.FileName = exe;

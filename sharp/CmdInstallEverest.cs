@@ -42,12 +42,13 @@ namespace Olympus {
                 using (FileStream wrapStream = File.Open(olympusBuildDownload, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
                 using (ZipArchive wrap = new ZipArchive(wrapStream, ZipArchiveMode.Read)) {
                     ZipArchiveEntry zipEntry = wrap.GetEntry("olympus-build/build.zip");
-                    if (zipEntry == null)
+                    if (zipEntry == null) {
                         yield return UnpackEverestArtifact(wrap, "main/");
-                    else {
+                    } else {
                         using (Stream zipStream = zipEntry.Open())
-                        using (ZipArchive zip = new ZipArchive(zipStream, ZipArchiveMode.Read))
+                        using (ZipArchive zip = new ZipArchive(zipStream, ZipArchiveMode.Read)) {
                             yield return UnpackEverestArtifact(zip);
+                        }
                     }
                 }
 
@@ -59,13 +60,15 @@ namespace Olympus {
 
                 try {
                     byte[] zipData;
-                    using (HttpClient wc = new HttpClientWithCompressionSupport())
+                    using (HttpClient wc = new HttpClientWithCompressionSupport()) {
                         zipData = wc.GetByteArrayAsync(olympusMetaDownload).Result;
+                    }
                     using (MemoryStream zipStream = new MemoryStream(zipData))
                     using (ZipArchive zip = new ZipArchive(zipStream, ZipArchiveMode.Read)) {
                         using (Stream sizeStream = zip.GetEntry("olympus-meta/size.txt").Open())
-                        using (StreamReader sizeReader = new StreamReader(sizeStream))
+                        using (StreamReader sizeReader = new StreamReader(sizeStream)) {
                             size = int.Parse(sizeReader.ReadToEnd().Trim());
+                        }
                     }
 
                 } catch (Exception) {
@@ -82,8 +85,9 @@ namespace Olympus {
                         wrapStream.Seek(0, SeekOrigin.Begin);
                         using (ZipArchive wrap = new ZipArchive(wrapStream, ZipArchiveMode.Read)) {
                             using (Stream zipStream = wrap.GetEntry("olympus-build/build.zip").Open())
-                            using (ZipArchive zip = new ZipArchive(zipStream, ZipArchiveMode.Read))
+                            using (ZipArchive zip = new ZipArchive(zipStream, ZipArchiveMode.Read)) {
                                 yield return UnpackEverestArtifact(zip);
+                            }
                         }
                     }
 
@@ -95,8 +99,9 @@ namespace Olympus {
 
                         yield return Status("Unzipping main.zip", false, "download", false);
                         zipStream.Seek(0, SeekOrigin.Begin);
-                        using (ZipArchive zip = new ZipArchive(zipStream, ZipArchiveMode.Read))
+                        using (ZipArchive zip = new ZipArchive(zipStream, ZipArchiveMode.Read)) {
                             yield return UnpackEverestArtifact(zip, "main/");
+                        }
                     }
                 }
             }

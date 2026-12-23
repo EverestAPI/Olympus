@@ -1,29 +1,29 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
-    <RootNamespace>Olympus</RootNamespace>
-    <ApplicationIcon />
-    <StartupObject />
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <PublishTrimmed>true</PublishTrimmed>
-  </PropertyGroup>
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net8.0</TargetFramework>
+        <RootNamespace>Olympus</RootNamespace>
+        <ApplicationIcon/>
+        <StartupObject/>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <PublishTrimmed>true</PublishTrimmed>
+    </PropertyGroup>
 
-  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('win'))">
-    <OutputType>WinExe</OutputType>
-    <DefineConstants>WIN32</DefineConstants>
-    <PublishTrimmed>false</PublishTrimmed>
-  </PropertyGroup>
+    <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('win'))">
+        <OutputType>WinExe</OutputType>
+        <DefineConstants>WIN32</DefineConstants>
+        <PublishTrimmed>false</PublishTrimmed>
+    </PropertyGroup>
 
-  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('osx'))">
-    <DefineConstants>MACOS</DefineConstants>
-  </PropertyGroup>
+    <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('osx'))">
+        <DefineConstants>MACOS</DefineConstants>
+    </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Mono.Cecil" Version="0.11.6" />
-    <PackageReference Include="MonoMod.Utils" Version="25.0.14" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-    <PackageReference Include="YamlDotNet" Version="18.1.2" />
-  </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Mono.Cecil" Version="0.11.6"/>
+        <PackageReference Include="MonoMod.Utils" Version="25.0.14"/>
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.4"/>
+        <PackageReference Include="YamlDotNet" Version="18.1.2"/>
+    </ItemGroup>
 </Project>

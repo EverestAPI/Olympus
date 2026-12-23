@@ -11,8 +11,9 @@ namespace Olympus {
     public partial class CmdInstallEverest : Cmd<string, string, string, string, IEnumerator> {
         private static readonly Logger log = new Logger(nameof(CmdInstallEverest));
 
-        public static bool CheckNativeMiniInstaller(ZipArchive zip, string prefix = "")
-            => zip.GetEntry($"{prefix}MiniInstaller.exe") == null;
+        public static bool CheckNativeMiniInstaller(ZipArchive zip, string prefix = "") {
+            return zip.GetEntry($"{prefix}MiniInstaller.exe") == null;
+        }
 
         public static IEnumerator Install(string root, bool isNative) {
             Environment.CurrentDirectory = root;
@@ -25,7 +26,9 @@ namespace Olympus {
                 Root = root
             }) {
                 bridge.LogEvent = new ManualResetEvent(false);
-                WaitHandle[] waitHandle = new WaitHandle[] { bridge.LogEvent };
+                WaitHandle[] waitHandle = new WaitHandle[] {
+                    bridge.LogEvent
+                };
 
                 Thread thread = new Thread(() => {
                     try {
@@ -58,8 +61,9 @@ namespace Olympus {
 
                 thread.Join();
 
-                if (bridge.Exception != null)
+                if (bridge.Exception != null) {
                     throw new Exception("MiniInstaller died a brutal death", bridge.Exception);
+                }
             }
         }
 
@@ -75,7 +79,7 @@ namespace Olympus {
         private static void StartNativeMiniInstaller(MiniInstallerBridge bridge) {
             string installerPath = Path.Combine(bridge.Root,
 #if WIN32
-                (PlatformDetection.Architecture.HasFlag(ArchitectureKind.Bits64) ? "MiniInstaller-win64.exe" : "MiniInstaller-win.exe")
+                PlatformDetection.Architecture.HasFlag(ArchitectureKind.Bits64) ? "MiniInstaller-win64.exe" : "MiniInstaller-win.exe"
 #else
 #if !MACOS
                 "MiniInstaller-linux"
@@ -85,8 +89,9 @@ namespace Olympus {
 #endif
             );
 
-            if (!File.Exists(installerPath))
+            if (!File.Exists(installerPath)) {
                 throw new Exception("Couldn't find MiniInstaller executable");
+            }
 
             StartMiniInstallerProcess(bridge, installerPath);
         }
@@ -95,7 +100,6 @@ namespace Olympus {
 #if WIN32
             StartMiniInstallerProcess(bridge, Path.Combine(bridge.Root, "MiniInstaller.exe"));
 #else
-
 #if !MACOS
             string monoKickstartPathFrom = Path.Combine(bridge.Root, PlatformDetection.Architecture.HasFlag(ArchitectureKind.Bits64) ? "Celeste.bin.x86_64" : "Celeste.bin.x86");
             string monoKickstartPathTo = Path.Combine(bridge.Root, PlatformDetection.Architecture.HasFlag(ArchitectureKind.Bits64) ? "MiniInstaller.bin.x86_64" : "MiniInstaller.bin.x86");
@@ -126,13 +130,13 @@ namespace Olympus {
             bridge.WriteLine($"Running MiniInstaller executable: {installerPath}");
 
             using (Process proc = new Process {
-                StartInfo = new ProcessStartInfo() {
+                StartInfo = new ProcessStartInfo {
                     FileName = installerPath,
                     UseShellExecute = false,
                     RedirectStandardInput = true,
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,
-                    CreateNoWindow = true,
+                    CreateNoWindow = true
                 }
             }) {
                 proc.HandleLaunchWrapper("MINIINSTALLER");
@@ -146,12 +150,13 @@ namespace Olympus {
 
                 proc.WaitForExit();
 
-                if (proc.ExitCode != 0)
+                if (proc.ExitCode != 0) {
                     throw new Exception($"MiniInstaller process died: {proc.ExitCode}");
+                }
             }
         }
 
-        class MiniInstallerBridge : MarshalByRefObject, IDisposable {
+        private class MiniInstallerBridge : MarshalByRefObject, IDisposable {
             public bool IsNative { get; set; }
             public Encoding Encoding { get; set; }
             public string Root { get; set; }
@@ -160,15 +165,23 @@ namespace Olympus {
             public bool IsDone { get; set; }
             public Exception Exception { get; set; }
 
-            public void Write(string value) => Console.Error.Write(value);
+            public void Write(string value) {
+                Console.Error.Write(value);
+            }
             public void WriteLine(string value) {
                 log.Debug(value);
                 LastLogLine = value;
                 LogEvent?.Set();
             }
-            public void Write(char value) => Console.Error.Write(value);
-            public void Write(char[] buffer, int index, int count) => Console.Error.Write(buffer, index, count);
-            public void Flush() => Console.Error.Flush();
+            public void Write(char value) {
+                Console.Error.Write(value);
+            }
+            public void Write(char[] buffer, int index, int count) {
+                Console.Error.Write(buffer, index, count);
+            }
+            public void Flush() {
+                Console.Error.Flush();
+            }
             public void Close() {
                 // Console.Error.Close();
             }
@@ -178,24 +191,42 @@ namespace Olympus {
             }
         }
 
-        class MiniInstallerBridgeWriter : TextWriter {
+        private class MiniInstallerBridgeWriter : TextWriter {
             private readonly MiniInstallerBridge Bridge;
             public MiniInstallerBridgeWriter(MiniInstallerBridge bridge) {
                 Bridge = bridge;
             }
             public override Encoding Encoding => Bridge.Encoding;
-            public override void Write(string value) => Bridge.Write(value);
-            public override void WriteLine(string value) => Bridge.WriteLine(value);
-            public override void Write(char value) => Bridge.Write(value);
-            public override void Write(char[] buffer, int index, int count) => Bridge.Write(buffer, index, count);
-            public override void Flush() => Bridge.Flush();
-            public override void Close() => Bridge.Close();
+            public override void Write(string value) {
+                Bridge.Write(value);
+            }
+            public override void WriteLine(string value) {
+                Bridge.WriteLine(value);
+            }
+            public override void Write(char value) {
+                Bridge.Write(value);
+            }
+            public override void Write(char[] buffer, int index, int count) {
+                Bridge.Write(buffer, index, count);
+            }
+            public override void Flush() {
+                Bridge.Flush();
+            }
+            public override void Close() {
+                Bridge.Close();
+            }
         }
 
-        class MiniInstallerFakeInReader : TextReader {
-            public override int Peek() => 1;
-            public override int Read() => '\n';
-            public override string ReadToEnd() => "\n";
+        private class MiniInstallerFakeInReader : TextReader {
+            public override int Peek() {
+                return 1;
+            }
+            public override int Read() {
+                return '\n';
+            }
+            public override string ReadToEnd() {
+                return "\n";
+            }
         }
 
     }

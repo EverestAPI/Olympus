@@ -9,8 +9,9 @@ namespace Olympus {
         public override bool Taskable => true;
 
         public override string Run(string root, string args, bool force) {
-            if (!force && !string.IsNullOrEmpty(Cmds.Get<CmdGetRunningPath>().Run(root, "Celeste")))
+            if (!force && !string.IsNullOrEmpty(Cmds.Get<CmdGetRunningPath>().Run(root, "Celeste"))) {
                 return "running";
+            }
 
             Environment.SetEnvironmentVariable("LOCAL_LUA_DEBUGGER_VSCODE", "0");
 
@@ -20,12 +21,13 @@ namespace Olympus {
 #endif
 
             // Unix-likes use a MonoKickstart wrapper script / launch binary.
-            if (Environment.OSVersion.Platform == PlatformID.Unix ||
-                Environment.OSVersion.Platform == PlatformID.MacOSX) {
+            if ((Environment.OSVersion.Platform == PlatformID.Unix) ||
+                (Environment.OSVersion.Platform == PlatformID.MacOSX)) {
                 game.StartInfo.FileName = Path.Combine(root, "Celeste");
                 // 1.3.3.0 splits Celeste into two, so to speak.
-                if (!File.Exists(game.StartInfo.FileName) && Path.GetFileName(root) == "Resources")
+                if (!File.Exists(game.StartInfo.FileName) && (Path.GetFileName(root) == "Resources")) {
                     game.StartInfo.FileName = Path.Combine(Path.GetDirectoryName(root), "MacOS", "Celeste");
+                }
             } else {
                 game.StartInfo.FileName = Path.Combine(root, "Celeste.exe");
             }
@@ -40,13 +42,12 @@ namespace Olympus {
             // Everest versions 1550 + 700 or newer support nextLaunchIsVanilla.txt
             if (args?.Trim() == "--vanilla") {
                 Version version = CmdGetVersionString.GetVersion(root).Item3;
-                if (version == null || version.Minor == 0 || version.Minor >= (1550 + 700)) {
+                if ((version == null) || (version.Minor == 0) || (version.Minor >= 1550 + 700)) {
                     try {
                         File.WriteAllText(Path.Combine(root, "nextLaunchIsVanilla.txt"), "This file was created by Olympus and will be deleted automatically.");
                         args = "";
                         log.Debug("nextLaunchIsVanilla.txt created");
-                    }
-                    catch (Exception e) {
+                    } catch (Exception e) {
                         log.Error($"Failed to create nextLaunchIsVanilla.txt: {e}");
                     }
                 }
@@ -54,23 +55,25 @@ namespace Olympus {
 
             // Steam flatpak detection
             // Default game path: /home/USER/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/Celeste
-            if (Environment.OSVersion.Platform == PlatformID.Unix && game.StartInfo.FileName.Contains("com.valvesoftware.Steam")) {
+            if ((Environment.OSVersion.Platform == PlatformID.Unix) && game.StartInfo.FileName.Contains("com.valvesoftware.Steam")) {
                 game.StartInfo.FileName = "xdg-open";
                 args = "steam://run/504230";
                 // args won't work but launch vanilla will work because it uses nextLaunchIsVanilla.txt
             }
 
-            if (!string.IsNullOrEmpty(args))
+            if (!string.IsNullOrEmpty(args)) {
                 game.StartInfo.Arguments = args;
+            }
 
             game.HandleLaunchWrapper("CELESTE");
 
             // Flatpak detection
             if (File.Exists("/.flatpak-info")) {
-                if (!string.IsNullOrEmpty(args))
+                if (!string.IsNullOrEmpty(args)) {
                     game.StartInfo.Arguments = string.Join(" ", "\"" + game.StartInfo.FileName + "\"", args);
-                else
+                } else {
                     game.StartInfo.Arguments = game.StartInfo.FileName;
+                }
                 game.StartInfo.FileName = Path.Combine(Program.RootDirectory, "flatpak-wrapper");
             }
 

@@ -9,12 +9,14 @@ namespace Olympus {
         public override bool LogRun => false;
         public override bool Run(string key, object value) {
             int indexOfSlash = key.LastIndexOf('\\');
-            if (indexOfSlash == -1)
+            if (indexOfSlash == -1) {
                 return false;
+            }
 
             try {
-                using (RegistryKey regkey = Win32RegHelper.OpenOrCreateKey(key.Substring(0, indexOfSlash), true))
+                using (RegistryKey regkey = Win32RegHelper.OpenOrCreateKey(key.Substring(0, indexOfSlash), true)) {
                     regkey.SetValue(key.Substring(indexOfSlash + 1), value);
+                }
             } catch (Exception e) {
                 log.Error($"Cannot set registry value: {key} = {value}: " + e);
             }

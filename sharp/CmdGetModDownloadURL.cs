@@ -7,7 +7,9 @@ namespace Olympus {
     public class CmdLoadModDatabase : Cmd<bool, bool> {
         private static Dictionary<string, Tuple<string, string>> modDatabase;
         public static Dictionary<string, Tuple<string, string>> Get(bool apiMirror) {
-            if (modDatabase != null) return modDatabase;
+            if (modDatabase != null) {
+                return modDatabase;
+            }
 
             string url = GetModUpdaterDatabaseUrl(apiMirror);
             using (HttpClient wc = new HttpClientWithCompressionSupport()) {

@@ -80,7 +80,9 @@ namespace Olympus {
         private class Sorter(string field) : IComparer<Dictionary<string, object>> {
             public int Compare(Dictionary<string, object> x, Dictionary<string, object> y) {
                 int diff = int.Parse((string) y[field]) - int.Parse((string) x[field]);
-                if (diff != 0) return diff;
+                if (diff != 0) {
+                    return diff;
+                }
                 return int.Parse((string) x["GameBananaId"]) - int.Parse((string) y["GameBananaId"]);
             }
         }
@@ -104,7 +106,9 @@ namespace Olympus {
         private class Sorter : IComparer<Tuple<Dictionary<string, object>, double>> {
             public int Compare(Tuple<Dictionary<string, object>, double> x, Tuple<Dictionary<string, object>, double> y) {
                 double diff = y.Item2 - x.Item2;
-                if (diff != 0) return Math.Sign(diff);
+                if (diff != 0) {
+                    return Math.Sign(diff);
+                }
                 return int.Parse((string) y.Item1["Downloads"]) - int.Parse((string) x.Item1["Downloads"]);
             }
         }
@@ -139,7 +143,9 @@ namespace Olympus {
             s = removeDiacritics(s.ToLowerInvariant()) // "Pokémon" => "pokemon"
                 .Replace("'", ""); // "Maddie's Helping Hand" => "maddies helping hand"
             s = notDigitOrLetter().Replace(s, " "); // "The D-Sides Pack" => "the d sides pack"
-            while (s.Contains("  ")) s = s.Replace("  ", " ");
+            while (s.Contains("  ")) {
+                s = s.Replace("  ", " ");
+            }
             return s.Split(" ");
         }
 
@@ -147,12 +153,12 @@ namespace Olympus {
         // Posted by Blair Conrad, modified by community. See post 'Timeline' for change history
         // Retrieved 2025-11-09, License - CC BY-SA 4.0
         private static string removeDiacritics(string text) {
-            var normalizedString = text.Normalize(NormalizationForm.FormD);
-            var stringBuilder = new StringBuilder(capacity: normalizedString.Length);
+            string normalizedString = text.Normalize(NormalizationForm.FormD);
+            StringBuilder stringBuilder = new StringBuilder(capacity: normalizedString.Length);
 
             for (int i = 0; i < normalizedString.Length; i++) {
                 char c = normalizedString[i];
-                var unicodeCategory = CharUnicodeInfo.GetUnicodeCategory(c);
+                UnicodeCategory unicodeCategory = CharUnicodeInfo.GetUnicodeCategory(c);
                 if (unicodeCategory != UnicodeCategory.NonSpacingMark) {
                     stringBuilder.Append(c);
                 }
@@ -187,7 +193,7 @@ namespace Olympus {
             for (int i = 1; i <= n; i++) {
                 for (int j = 1; j <= m; j++) {
                     // Compute cost.
-                    int cost = (t[j - 1] == s[i - 1]) ? 0 : 1;
+                    int cost = t[j - 1] == s[i - 1] ? 0 : 1;
                     d[i, j] = Math.Min(
                         Math.Min(d[i - 1, j] + 1, d[i, j - 1] + 1),
                         d[i - 1, j - 1] + cost);

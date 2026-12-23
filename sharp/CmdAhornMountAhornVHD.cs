@@ -18,19 +18,23 @@ namespace Olympus {
             }
 
             string vhd = AhornHelper.VHDPath;
-            if (!File.Exists(vhd))
+            if (!File.Exists(vhd)) {
                 throw new Exception("Ahorn-VHD missing.");
+            }
 
             string mount = AhornHelper.VHDMountPath;
-            if (File.Exists(mount))
+            if (File.Exists(mount)) {
                 File.Delete(mount);
-            if (Directory.Exists(mount))
+            }
+            if (Directory.Exists(mount)) {
                 Directory.Delete(mount);
+            }
             Directory.CreateDirectory(mount);
 
             string tmp = vhd + ".diskpart.mount.txt";
-            if (File.Exists(tmp))
+            if (File.Exists(tmp)) {
                 File.Delete(tmp);
+            }
             File.WriteAllText(tmp, $@"
 select vdisk file=""{vhd}""
 detach vdisk noerr
@@ -42,8 +46,9 @@ assign mount=""{mount}""
             );
 
             yield return Status($"Mounting {vhd} to {mount}", false, "", false);
-            if (ProcessHelper.RunAs("diskpart.exe", $"/s \"{tmp}\"") != 0)
+            if (ProcessHelper.RunAs("diskpart.exe", $"/s \"{tmp}\"") != 0) {
                 throw new Exception("diskpart encountered a fatal error.");
+            }
             yield return Status($"{Path.GetFileName(vhd)} mounted", false, "", false);
 #endif
         }

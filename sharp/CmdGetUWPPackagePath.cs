@@ -18,16 +18,19 @@ namespace Olympus {
                 count = 0;
                 bufferLength = 0;
                 status = GetPackagesByPackageFamily(package, ref count, (char**) 0, ref bufferLength, (char*) 0);
-                if (count == 0 || bufferLength == 0 || (status != Error.Success && status != Error.InsufficientBuffer))
+                if ((count == 0) || (bufferLength == 0) || ((status != Error.Success) && (status != Error.InsufficientBuffer))) {
                     return null;
+                }
 
                 char*[] packageFullNames = new char*[count];
                 buffer = Marshal.AllocHGlobal((int) bufferLength * sizeof(char));
 
-                fixed (char** packageFullNamesPtr = &packageFullNames[0])
+                fixed (char** packageFullNamesPtr = &packageFullNames[0]) {
                     status = GetPackagesByPackageFamily(package, ref count, packageFullNamesPtr, ref bufferLength, (char*) buffer);
-                if (status != Error.Success)
+                }
+                if (status != Error.Success) {
                     return null;
+                }
 
                 // Only the first full package name is required anyway.
                 package = new string(packageFullNames[0]);
@@ -40,13 +43,15 @@ namespace Olympus {
 
                 bufferLength = 0;
                 status = GetPackagePathByFullName(package, ref bufferLength, (char*) 0);
-                if (bufferLength == 0 || (status != Error.Success && status != Error.InsufficientBuffer))
+                if ((bufferLength == 0) || ((status != Error.Success) && (status != Error.InsufficientBuffer))) {
                     return null;
+                }
 
                 buffer = Marshal.AllocHGlobal((int) bufferLength * sizeof(char));
                 status = GetPackagePathByFullName(package, ref bufferLength, (char*) buffer);
-                if (status != Error.Success)
+                if (status != Error.Success) {
                     return null;
+                }
 
                 package = new string((char*) buffer);
                 Marshal.FreeHGlobal(buffer);
@@ -59,8 +64,9 @@ namespace Olympus {
                 return null;
 
             } finally {
-                if (buffer != IntPtr.Zero)
+                if (buffer != IntPtr.Zero) {
                     Marshal.FreeHGlobal(buffer);
+                }
             }
         }
 

@@ -104,14 +104,16 @@ Ahorn.displayMainWindow()
                 )) {
 
                     process.Start();
-                    for (string line; (line = process.StandardOutput.ReadLine()) != null;)
+                    for (string line; (line = process.StandardOutput.ReadLine()) != null;) {
                         yield return CmdAhornRunJuliaTask.Escape(line, out _);
+                    }
                     process.WaitForExit();
                     yield return process.ExitCode == 0;
                 }
             } finally {
-                if (!string.IsNullOrEmpty(tmpFilename) && File.Exists(tmpFilename))
+                if (!string.IsNullOrEmpty(tmpFilename) && File.Exists(tmpFilename)) {
                     File.Delete(tmpFilename);
+                }
             }
         }
 

@@ -18,17 +18,20 @@ namespace Olympus {
 
             string root = AhornHelper.RootPath;
             string tmp = Path.Combine(root, "tmp");
-            if (!Directory.Exists(tmp))
+            if (!Directory.Exists(tmp)) {
                 Directory.CreateDirectory(tmp);
+            }
 
             string julia = Path.Combine(root, "julia");
-            if (Directory.Exists(julia))
+            if (Directory.Exists(julia)) {
                 Directory.Delete(julia, true);
+            }
 
 #if WIN32
             string zipPath = Path.Combine(tmp, "juliadownload.zip");
-            if (File.Exists(zipPath))
+            if (File.Exists(zipPath)) {
                 File.Delete(zipPath);
+            }
 
             string url;
 
@@ -56,13 +59,15 @@ namespace Olympus {
                 }
 
             } finally {
-                if (File.Exists(zipPath))
+                if (File.Exists(zipPath)) {
                     File.Delete(zipPath);
+                }
             }
 
             string launcher = Path.Combine(root, "launch-local-julia.bat");
-            if (File.Exists(launcher))
+            if (File.Exists(launcher)) {
                 File.Delete(launcher);
+            }
             File.WriteAllText(launcher, @"
 @echo off
 setlocal EnableDelayedExpansion
@@ -76,8 +81,9 @@ set ""AHORN_ENV=%~dp0\ahorn-env""
 #else
 #if !MACOS
             string tarPath = Path.Combine(tmp, "juliadownload.tar.gz");
-            if (File.Exists(tarPath))
+            if (File.Exists(tarPath)) {
                 File.Delete(tarPath);
+            }
 
             string url;
 
@@ -104,18 +110,21 @@ set ""AHORN_ENV=%~dp0\ahorn-env""
 
             try {
                 yield return Status($"Downloading {url}", false, "download", false);
-                using (FileStream tarStream = File.Open(tarPath, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete))
+                using (FileStream tarStream = File.Open(tarPath, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete)) {
                     yield return Download(url, 0, tarStream);
+                }
 
                 yield return Status("Extracting Julia", false, "download", false);
                 yield return Status("", false, "download", false);
                 using (Process process = ProcessHelper.Wrap("tar", $"-xvf \"{tarPath}\" -C \"{root}\"")) {
                     process.Start();
-                    for (string line; (line = process.StandardOutput.ReadLine()) != null;)
+                    for (string line; (line = process.StandardOutput.ReadLine()) != null;) {
                         yield return Status(line, false, "download", true);
+                    }
                     process.WaitForExit();
-                    if (process.ExitCode != 0)
+                    if (process.ExitCode != 0) {
                         throw new Exception("tar encountered a fatal error:\n" + process.StandardError.ReadToEnd());
+                    }
                     yield return Status("Julia archive extracted", false, "download", true);
                 }
 
@@ -123,13 +132,15 @@ set ""AHORN_ENV=%~dp0\ahorn-env""
                 Directory.Move(Path.Combine(root, beta ? "julia-1.6.0" : "julia-1.6.0"), julia);
 
             } finally {
-                if (File.Exists(tarPath))
+                if (File.Exists(tarPath)) {
                     File.Delete(tarPath);
+                }
             }
 
             string launcher = Path.Combine(root, "launch-local-julia.sh");
-            if (File.Exists(launcher))
+            if (File.Exists(launcher)) {
                 File.Delete(launcher);
+            }
             File.WriteAllText(launcher, @"#!/bin/sh
 ROOTDIR=$(dirname ""$0"")
 export JULIA_DEPOT_PATH=""${ROOTDIR}/julia-depot""
@@ -149,12 +160,14 @@ export AHORN_ENV=""${ROOTDIR}/ahorn-env""
 
 #else
             string dmgPath = Path.Combine(tmp, "juliadownload.dmg");
-            if (File.Exists(dmgPath))
+            if (File.Exists(dmgPath)) {
                 File.Delete(dmgPath);
+            }
 
             string mount = Path.Combine(tmp, "juliamount");
-            if (Directory.Exists(mount))
+            if (Directory.Exists(mount)) {
                 Directory.Delete(mount);
+            }
 
             string url = beta ?
                 "https://julialang-s3.julialang.org/bin/mac/x64/1.6/julia-1.6.0-mac64.dmg" :
@@ -164,17 +177,20 @@ export AHORN_ENV=""${ROOTDIR}/ahorn-env""
 
             try {
                 yield return Status($"Downloading {url}", false, "download", false);
-                using (FileStream dmgStream = File.Open(dmgPath, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete))
+                using (FileStream dmgStream = File.Open(dmgPath, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete)) {
                     yield return Download(url, 0, dmgStream);
+                }
 
                 yield return Status("Mounting Julia", false, "download", false);
                 using (Process process = ProcessHelper.Wrap("hdiutil", $"attach -mountpoint \"{mount}\" \"{dmgPath}\"")) {
                     process.Start();
-                    for (string line; (line = process.StandardOutput.ReadLine()) != null;)
+                    for (string line; (line = process.StandardOutput.ReadLine()) != null;) {
                         yield return Status(line, false, "download", false);
+                    }
                     process.WaitForExit();
-                    if (process.ExitCode != 0)
+                    if (process.ExitCode != 0) {
                         throw new Exception("hdiutil attach encountered a fatal error:\n" + process.StandardError.ReadToEnd());
+                    }
                 }
                 mounted = true;
 
@@ -182,22 +198,26 @@ export AHORN_ENV=""${ROOTDIR}/ahorn-env""
                 yield return Status("", false, "download", false);
                 using (Process process = ProcessHelper.Wrap("cp", $"-rvf \"{Path.Combine(mount, beta ? "Julia-1.6.app" : "Julia-1.6.app", "Contents", "Resources", "julia")}\" \"{julia}\"")) {
                     process.Start();
-                    for (string line; (line = process.StandardOutput.ReadLine()) != null;)
+                    for (string line; (line = process.StandardOutput.ReadLine()) != null;) {
                         yield return Status(line, false, "download", true);
+                    }
                     process.WaitForExit();
-                    if (process.ExitCode != 0)
+                    if (process.ExitCode != 0) {
                         throw new Exception("cp encountered a fatal error:\n" + process.StandardError.ReadToEnd());
+                    }
                     yield return Status("Julia copied", false, "download", true);
                 }
 
                 yield return Status("Unmounting Julia", false, "download", false);
                 using (Process process = ProcessHelper.Wrap("hdiutil", $"detach \"{mount}\"")) {
                     process.Start();
-                    for (string line; (line = process.StandardOutput.ReadLine()) != null;)
+                    for (string line; (line = process.StandardOutput.ReadLine()) != null;) {
                         yield return Status(line, false, "download", false);
+                    }
                     process.WaitForExit();
-                    if (process.ExitCode != 0)
+                    if (process.ExitCode != 0) {
                         throw new Exception("hdiutil detach encountered a fatal error:\n" + process.StandardError.ReadToEnd());
+                    }
                 }
                 mounted = false;
 
@@ -207,24 +227,28 @@ export AHORN_ENV=""${ROOTDIR}/ahorn-env""
                         using (Process process = ProcessHelper.Wrap("hdiutil", $"detach \"{mount}\"")) {
                             process.Start();
                             process.WaitForExit();
-                            if (process.ExitCode != 0)
+                            if (process.ExitCode != 0) {
                                 throw new Exception("hdiutil detach encountered a fatal error:\n" + process.StandardError.ReadToEnd());
+                            }
                         }
                     } catch (Exception e) {
                         log.Error("Error unmounting Julia dmg in installer finally clause: " + e);
                     }
                 }
 
-                if (File.Exists(dmgPath))
+                if (File.Exists(dmgPath)) {
                     File.Delete(dmgPath);
+                }
 
-                if (Directory.Exists(mount))
+                if (Directory.Exists(mount)) {
                     Directory.Delete(mount);
+                }
             }
 
             string launcher = Path.Combine(root, "launch-local-julia.sh");
-            if (File.Exists(launcher))
+            if (File.Exists(launcher)) {
                 File.Delete(launcher);
+            }
             File.WriteAllText(launcher, @"#!/bin/sh
 ROOTDIR=$(dirname ""$0"")
 export JULIA_DEPOT_PATH=""${ROOTDIR}/julia-depot""

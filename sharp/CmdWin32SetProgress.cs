@@ -10,11 +10,13 @@ namespace Olympus {
         public override bool LogRun => false;
 
         public override object Run(string ptrStr, string state, float progress) {
-            if (!IsSupported)
+            if (!IsSupported) {
                 return null;
+            }
 
-            if (Instance == null)
+            if (Instance == null) {
                 Instance = (ITaskbarList3) new TaskbarInstance();
+            }
 
             IntPtr ptr = (IntPtr) long.Parse(ptrStr, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
 
@@ -151,17 +153,17 @@ namespace Olympus {
                 [MarshalAs(UnmanagedType.LPStruct)] Rectangle prcClip);
         }
 
-        [ComImport()]
+        [ComImport]
         [Guid("56fdf344-fd6d-11d0-958a-006097c9a090")]
         [ClassInterface(ClassInterfaceType.None)]
         private class TaskbarInstance {
         }
 
         private static ITaskbarList3 Instance;
-        private readonly static bool IsSupported =
-            Type.GetType("Mono.Runtime") == null &&
-            Environment.OSVersion.Platform == PlatformID.Win32NT &&
-            Environment.OSVersion.Version >= new Version(6, 1);
+        private static readonly bool IsSupported =
+            (Type.GetType("Mono.Runtime") == null) &&
+            (Environment.OSVersion.Platform == PlatformID.Win32NT) &&
+            (Environment.OSVersion.Version >= new Version(6, 1));
 
     }
 }

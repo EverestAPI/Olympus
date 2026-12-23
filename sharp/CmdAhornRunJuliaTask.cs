@@ -24,7 +24,9 @@ namespace Olympus {
                     bool deadByTimeout = false;
                     int timeoutThreadID = 0;
                     int lineID = 0;
-                    WaitHandle[] timeoutHandle = new WaitHandle[] { timeout };
+                    WaitHandle[] timeoutHandle = new WaitHandle[] {
+                        timeout
+                    };
                     Thread killer = null;
 
                     for (string line; (line = process.StandardOutput.ReadLine()) != null;) {
@@ -38,10 +40,10 @@ namespace Olympus {
                                         int timeoutThreadIDCurrent = timeoutThreadID;
                                         int lineIDCurrent = lineID;
                                         try {
-                                            while (!dead && timeoutThreadID == timeoutThreadIDCurrent) {
+                                            while (!dead && (timeoutThreadID == timeoutThreadIDCurrent)) {
                                                 int waited = WaitHandle.WaitAny(timeoutHandle, 15 * 60 * 1000);
                                                 timeout.Reset();
-                                                if (waited == WaitHandle.WaitTimeout && !dead && timeoutThreadID == timeoutThreadIDCurrent && lineID == lineIDCurrent) {
+                                                if ((waited == WaitHandle.WaitTimeout) && !dead && (timeoutThreadID == timeoutThreadIDCurrent) && (lineID == lineIDCurrent)) {
                                                     dead = true;
                                                     deadByTimeout = true;
                                                     process.Kill();
@@ -71,8 +73,9 @@ namespace Olympus {
                             lineID++;
                             timeout.Set();
                             line = Escape(line, out bool update);
-                            if (line != null)
+                            if (line != null) {
                                 yield return Status(DateTime.Now.ToString("[HH:mm:ss] ") + line, false, "", update);
+                            }
                         }
                     }
 
@@ -80,14 +83,17 @@ namespace Olympus {
                     dead = true;
                     timeout.Set();
                     killer?.Join();
-                    if (deadByTimeout)
+                    if (deadByTimeout) {
                         throw new Exception("Julia timed out:\n" + process.StandardError.ReadToEnd());
-                    if (process.ExitCode != 0)
+                    }
+                    if (process.ExitCode != 0) {
                         throw new Exception("Julia encountered a fatal error:\n" + process.StandardError.ReadToEnd());
+                    }
                 }
             } finally {
-                if (!string.IsNullOrEmpty(tmpFilename) && File.Exists(tmpFilename))
+                if (!string.IsNullOrEmpty(tmpFilename) && File.Exists(tmpFilename)) {
                     File.Delete(tmpFilename);
+                }
             }
         }
 
@@ -96,11 +102,13 @@ namespace Olympus {
             line = EscapeDashRegex.Replace(line, "-");
             update = line.StartsWith("#") && line.EndsWith("%");
 
-            if (line.StartsWith("┌ Debug: "))
+            if (line.StartsWith("┌ Debug: ")) {
                 line = line.Substring("┌ Debug: ".Length);
+            }
 
-            if (line.StartsWith("└ @ "))
+            if (line.StartsWith("└ @ ")) {
                 return null;
+            }
 
             return line;
         }

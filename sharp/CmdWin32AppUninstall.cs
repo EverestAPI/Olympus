@@ -27,36 +27,43 @@ namespace Olympus {
             string selfPath = Assembly.GetExecutingAssembly().Location;
 
             string root = Environment.GetEnvironmentVariable("OLYMPUS_ROOT");
-            if (string.IsNullOrEmpty(root))
+            if (string.IsNullOrEmpty(root)) {
                 root = Win32RegHelper.OpenOrCreateKey(@"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Olympus", false)?.GetValue("InstallLocation") as string;
+            }
 
             string selfDirectory = Path.GetDirectoryName(selfPath);
-            if (string.IsNullOrEmpty(root)) root = Path.GetDirectoryName(selfDirectory);
+            if (string.IsNullOrEmpty(root)) {
+                root = Path.GetDirectoryName(selfDirectory);
+            }
 
             if (!File.Exists(Path.Combine(root, "main.exe")) ||
                 !File.Exists(Path.Combine(root, "love.dll")) ||
                 !Directory.Exists(Path.Combine(root, "sharp"))) {
-                if (!quiet)
+                if (!quiet) {
                     showMessage("The Olympus uninstaller has encountered an error:\nCan't verify the main folder.\n\nPlease delete %AppData%/Olympus manually.");
+                }
                 return null;
             }
 
             if (selfPath.StartsWith(root)) {
                 string tmpDir = Path.Combine(Path.GetTempPath(), "Olympus.Uninstall");
                 try {
-                    if (!Directory.Exists(tmpDir))
+                    if (!Directory.Exists(tmpDir)) {
                         Directory.CreateDirectory(tmpDir);
+                    }
 
                     foreach (string f in Directory.GetFiles(selfDirectory)) {
                         string file = Path.GetFileName(f);
                         string tmpDep = Path.Combine(tmpDir, file);
-                        if (File.Exists(tmpDep)) File.Delete(tmpDep);
+                        if (File.Exists(tmpDep)) {
+                            File.Delete(tmpDep);
+                        }
                         File.Copy(Path.Combine(selfDirectory, file), tmpDep);
                     }
-                }
-                catch {
-                    if (!quiet)
+                } catch {
+                    if (!quiet) {
                         showMessage("The Olympus uninstaller has encountered an error:\nCan't copy the uninstaller into %TMP%.\n\nPlease delete %AppData%/Olympus manually.");
+                    }
                     return null;
                 }
 
@@ -70,27 +77,29 @@ namespace Olympus {
                 return null;
             }
 
-            if (!quiet && !askForConfirmation($"Do you want to uninstall Olympus from the following folder?\n{root}\n\nEverest and all your mods will stay installed."))
+            if (!quiet && !askForConfirmation($"Do you want to uninstall Olympus from the following folder?\n{root}\n\nEverest and all your mods will stay installed.")) {
                 return null;
+            }
 
             try {
                 Directory.Delete(root, true);
-            }
-            catch {
-                if (!quiet)
+            } catch {
+                if (!quiet) {
                     showMessage("The Olympus uninstaller has encountered an error:\nCan't delete the Olympus folder.\n\nPlease delete %AppData%/Olympus manually.");
+                }
                 return null;
             }
 
             try {
-                using (RegistryKey key = Win32RegHelper.OpenOrCreateKey(@"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall", true))
+                using (RegistryKey key = Win32RegHelper.OpenOrCreateKey(@"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall", true)) {
                     key?.DeleteSubKeyTree("Olympus");
-            }
-            catch {
+                }
+            } catch {
             }
 
-            if (!quiet)
+            if (!quiet) {
                 showMessage("Olympus was uninstalled successfully.");
+            }
 
             return null;
         }

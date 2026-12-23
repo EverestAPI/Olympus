@@ -8,8 +8,9 @@ namespace Olympus {
 
         public override string Run(string exepath, string version) {
             using (RegistryKey key = Win32RegHelper.OpenOrCreateKey(@"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Olympus", true)) {
-                if (key == null)
+                if (key == null) {
                     return null;
+                }
 
                 DirectoryInfo dir = new DirectoryInfo(Path.GetDirectoryName(exepath));
                 string selfPath = Assembly.GetExecutingAssembly().Location;
@@ -35,11 +36,13 @@ namespace Olympus {
         public static long GetDirectorySize(DirectoryInfo dir) {
             long size = 0;
 
-            foreach (FileInfo file in dir.EnumerateFiles())
+            foreach (FileInfo file in dir.EnumerateFiles()) {
                 size += file.Length;
+            }
 
-            foreach (DirectoryInfo subdir in dir.EnumerateDirectories())
+            foreach (DirectoryInfo subdir in dir.EnumerateDirectories()) {
                 size += GetDirectorySize(subdir);
+            }
 
             return size;
         }

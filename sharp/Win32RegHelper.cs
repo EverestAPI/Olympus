@@ -37,11 +37,13 @@ namespace Olympus {
             }
 
             if (writable) {
-                for (int i = 1; i < parts.Length && key != null; i++)
+                for (int i = 1; (i < parts.Length) && (key != null); i++) {
                     key = key.OpenSubKey(parts[i], true) ?? key.CreateSubKey(parts[i]);
+                }
             } else {
-                for (int i = 1; i < parts.Length && key != null; i++)
+                for (int i = 1; (i < parts.Length) && (key != null); i++) {
                     key = key.OpenSubKey(parts[i], false);
+                }
             }
 
             return key;

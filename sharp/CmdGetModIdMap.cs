@@ -51,12 +51,15 @@ namespace Olympus {
             if (!ignoreCache && File.Exists(cacheLocation)) {
                 log.Debug($"Loading {filename} from {cacheLocation}");
                 map = tryRun(() => {
-                    lock (locker)
-                    using (Stream inputStream = new FileStream(cacheLocation, FileMode.Open)) {
-                        return getMap(inputStream);
+                    lock (locker) {
+                        using (Stream inputStream = new FileStream(cacheLocation, FileMode.Open)) {
+                            return getMap(inputStream);
+                        }
                     }
                 });
-                if (map.Count > 0) return map;
+                if (map.Count > 0) {
+                    return map;
+                }
             }
 
             log.Debug($"Loading {filename} from the Internet (apiMirror = {apiMirror})");
@@ -68,7 +71,11 @@ namespace Olympus {
                     return getMap(inputStream);
                 }
             });
-            if (map.Count > 0) lock (locker) File.WriteAllText(cacheLocation, JsonConvert.SerializeObject(map));
+            if (map.Count > 0) {
+                lock (locker) {
+                    File.WriteAllText(cacheLocation, JsonConvert.SerializeObject(map));
+                }
+            }
             return map;
         }
 

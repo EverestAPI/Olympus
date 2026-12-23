@@ -1,5 +1,4 @@
-﻿
-namespace Olympus {
+﻿namespace Olympus {
     public class CmdPollWaitBatch : Cmd<string, int?, object[]> {
         public override bool LogRun => false;
         public override bool Taskable => true;

@@ -1,4 +1,3 @@
-
 namespace Olympus {
     public class CmdResumeTask : Cmd<string, string> {
         public override bool LogRun => false;

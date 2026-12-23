@@ -8,8 +8,9 @@ namespace Olympus {
         public override bool LogRun => false;
         public override object Run(string key) {
             int indexOfSlash = key.LastIndexOf('\\');
-            if (indexOfSlash == -1)
+            if (indexOfSlash == -1) {
                 return null;
+            }
 
             try {
                 return Win32RegHelper.OpenOrCreateKey(key.Substring(0, indexOfSlash), false)?.GetValue(key.Substring(indexOfSlash + 1));

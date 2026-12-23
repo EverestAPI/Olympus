@@ -1,5 +1,4 @@
-﻿
-namespace Olympus {
+﻿namespace Olympus {
     public class CmdFree : Cmd<string, string> {
         public override bool LogRun => false;
         public override string Run(string id) {

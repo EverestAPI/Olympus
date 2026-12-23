@@ -79,14 +79,17 @@ namespace Olympus {
             }
         }
 
-        public static Cmd Get(string id)
-            => All.TryGetValue(id, out Cmd cmd) ? cmd : null;
+        public static Cmd Get(string id) {
+            return All.TryGetValue(id, out Cmd cmd) ? cmd : null;
+        }
 
-        public static T Get<T>(string id) where T : Cmd
-            => All.TryGetValue(id, out Cmd cmd) ? (T) cmd : null;
+        public static T Get<T>(string id) where T : Cmd {
+            return All.TryGetValue(id, out Cmd cmd) ? (T) cmd : null;
+        }
 
-        public static T Get<T>() where T : Cmd
-            => AllByType.TryGetValue(typeof(T), out Cmd cmd) ? (T) cmd : null;
+        public static T Get<T>() where T : Cmd {
+            return AllByType.TryGetValue(typeof(T), out Cmd cmd) ? (T) cmd : null;
+        }
     }
 
     public abstract class Cmd {
@@ -112,15 +115,27 @@ namespace Olympus {
         }
 
         public static object[] StatusSilent(string text, float progress, string shape, bool update) {
-            if (update)
+            if (update) {
                 CmdTask.Update++;
-            return new object[] { text, progress, shape, update };
+            }
+            return new object[] {
+                text,
+                progress,
+                shape,
+                update
+            };
         }
 
         public static object[] StatusSilent(string text, bool progress, string shape, bool update) {
-            if (update)
+            if (update) {
                 CmdTask.Update++;
-            return new object[] { text, progress, shape, update };
+            }
+            return new object[] {
+                text,
+                progress,
+                shape,
+                update
+            };
         }
 
 
@@ -133,8 +148,9 @@ namespace Olympus {
                     moveNext = false;
                     ea[0] = e;
                 }
-                if (!moveNext)
+                if (!moveNext) {
                     yield break;
+                }
                 yield return inner.Current;
             } while (true);
         }
@@ -154,18 +170,17 @@ namespace Olympus {
                 }
 
                 using (Stream input = response.Content.ReadAsStream()) {
-                    if (length == 0 && response.Content.Headers.TryGetValues("Content-Length", out IEnumerable<string> headers)) {
+                    if ((length == 0) && response.Content.Headers.TryGetValues("Content-Length", out IEnumerable<string> headers)) {
                         length = long.Parse(headers.First());
                     }
 
                     if (length == 0) {
                         try {
                             HttpResponseMessage head = client.Send(new HttpRequestMessage(HttpMethod.Head, url));
-                            if ((int) head.StatusCode < 400 && head.Content.Headers.TryGetValues("Content-Length", out headers)) {
+                            if (((int) head.StatusCode < 400) && head.Content.Headers.TryGetValues("Content-Length", out headers)) {
                                 length = long.Parse(headers.First());
                             }
-                        }
-                        catch (Exception) {
+                        } catch (Exception) {
                             length = 0;
                         }
                     }
@@ -193,15 +208,15 @@ namespace Olympus {
 
                         TimeSpan td = DateTime.Now - timeLast;
                         if (td.TotalMilliseconds > 100) {
-                            speed = (int) ((readForSpeed / 1024D) / td.TotalSeconds);
+                            speed = (int) (readForSpeed / 1024D / td.TotalSeconds);
                             readForSpeed = 0;
                             timeLast = DateTime.Now;
                         }
 
                         if (length > 0) {
-                            yield return StatusSilent($"{Lang.Get("downloadingprogress")} {((int) Math.Floor(100D * Math.Min(1D, pos / (double) length)))}% @ {speed} KiB/s", (float) ((pos / progressScale) / (double) progressSize), "download", true);
+                            yield return StatusSilent($"{Lang.Get("downloadingprogress")} {(int) Math.Floor(100D * Math.Min(1D, pos / (double) length))}% @ {speed} KiB/s", (float) (pos / progressScale / (double) progressSize), "download", true);
                         } else {
-                            yield return StatusSilent($"{Lang.Get("downloadingprogress")} {((int) Math.Floor(pos / 1000D))}KiB @ {speed} KiB/s", false, "download", true);
+                            yield return StatusSilent($"{Lang.Get("downloadingprogress")} {(int) Math.Floor(pos / 1000D)}KiB @ {speed} KiB/s", false, "download", true);
                         }
                     } while (read > 0);
 
@@ -222,12 +237,14 @@ namespace Olympus {
 
             foreach (ZipArchiveEntry entry in zip.Entries) {
                 string name = entry.FullName;
-                if (string.IsNullOrEmpty(name) || name.EndsWith("/"))
+                if (string.IsNullOrEmpty(name) || name.EndsWith("/")) {
                     continue;
+                }
 
                 if (!string.IsNullOrEmpty(prefix)) {
-                    if (!name.StartsWith(prefix))
+                    if (!name.StartsWith(prefix)) {
                         continue;
+                    }
                     name = name.Substring(prefix.Length);
                 }
 
@@ -238,15 +255,18 @@ namespace Olympus {
                 string toParent = Path.GetDirectoryName(to);
                 logUnpack.Debug($"{name} -> {to}");
 
-                if (!Directory.Exists(toParent))
+                if (!Directory.Exists(toParent)) {
                     Directory.CreateDirectory(toParent);
+                }
 
-                if (File.Exists(to))
+                if (File.Exists(to)) {
                     File.Delete(to);
+                }
 
                 using (FileStream fs = File.OpenWrite(to))
-                using (Stream compressed = entry.Open())
+                using (Stream compressed = entry.Open()) {
                     compressed.CopyTo(fs);
+                }
             }
 
             yield return Status(string.Format(Lang.Get("unzipped_files"), count), 1f, "download", true);
@@ -255,8 +275,12 @@ namespace Olympus {
         public abstract object ParseInputTuple(JObject tuple);
 
         protected static T GetValue<T>(JObject tuple, string key) {
-            if (!tuple.TryGetValue(key, out JToken value)) return default;
-            if (value.Type == JTokenType.Null) return default;
+            if (!tuple.TryGetValue(key, out JToken value)) {
+                return default;
+            }
+            if (value.Type == JTokenType.Null) {
+                return default;
+            }
             return value.Value<T>();
         }
     }
@@ -282,7 +306,7 @@ namespace Olympus {
             );
         }
         public override object Run(object input) {
-            var t = (Tuple<TInput>) input;
+            Tuple<TInput> t = (Tuple<TInput>) input;
             return Run(t.Item1);
         }
         public abstract TOutput Run(TInput input);
@@ -298,7 +322,7 @@ namespace Olympus {
             );
         }
         public override object Run(object input) {
-            var t = (Tuple<TInput1, TInput2>) input;
+            Tuple<TInput1, TInput2> t = (Tuple<TInput1, TInput2>) input;
             return Run(t.Item1, t.Item2);
         }
         public abstract TOutput Run(TInput1 input1, TInput2 input2);
@@ -315,7 +339,7 @@ namespace Olympus {
             );
         }
         public override object Run(object input) {
-            var t = (Tuple<TInput1, TInput2, TInput3>) input;
+            Tuple<TInput1, TInput2, TInput3> t = (Tuple<TInput1, TInput2, TInput3>) input;
             return Run(t.Item1, t.Item2, t.Item3);
         }
         public abstract TOutput Run(TInput1 input1, TInput2 input2, TInput3 input3);
@@ -333,7 +357,7 @@ namespace Olympus {
             );
         }
         public override object Run(object input) {
-            var t = (Tuple<TInput1, TInput2, TInput3, TInput4>) input;
+            Tuple<TInput1, TInput2, TInput3, TInput4> t = (Tuple<TInput1, TInput2, TInput3, TInput4>) input;
             return Run(t.Item1, t.Item2, t.Item3, t.Item4);
         }
         public abstract TOutput Run(TInput1 input1, TInput2 input2, TInput3 input3, TInput4 input4);
@@ -352,7 +376,7 @@ namespace Olympus {
             );
         }
         public override object Run(object input) {
-            var t = (Tuple<TInput1, TInput2, TInput3, TInput4, TInput5>) input;
+            Tuple<TInput1, TInput2, TInput3, TInput4, TInput5> t = (Tuple<TInput1, TInput2, TInput3, TInput4, TInput5>) input;
             return Run(t.Item1, t.Item2, t.Item3, t.Item4, t.Item5);
         }
         public abstract TOutput Run(TInput1 input1, TInput2 input2, TInput3 input3, TInput4 input4, TInput5 input5);

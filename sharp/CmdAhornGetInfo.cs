@@ -1,5 +1,4 @@
-﻿
-namespace Olympus {
+﻿namespace Olympus {
     public class CmdAhornGetInfo : Cmd<CmdAhornGetInfo.Info> {
 
         public override Info Run() {

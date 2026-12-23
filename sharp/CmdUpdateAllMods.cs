@@ -24,15 +24,19 @@ namespace Olympus {
             int processedCount = 0;
             int totalCount = 0;
 
-            foreach (CmdModList.ModInfo info in new EnumeratorEnumerator { Enumerator = new CmdModList().Run(root, readYamls: false, computeHashes: false, onlyUpdatable: true, onlyEnabled) }) {
+            foreach (CmdModList.ModInfo info in new EnumeratorEnumerator {
+                Enumerator = new CmdModList().Run(root, false, false, true, onlyEnabled)
+            }) {
                 totalCount++;
             }
 
-            foreach (CmdModList.ModInfo info in new EnumeratorEnumerator { Enumerator = new CmdModList().Run(root, readYamls: true, computeHashes: true, onlyUpdatable: true, onlyEnabled) }) {
+            foreach (CmdModList.ModInfo info in new EnumeratorEnumerator {
+                Enumerator = new CmdModList().Run(root, true, true, true, onlyEnabled)
+            }) {
                 processedCount++;
-                yield return $"{Lang.Get("checking")} (" + (int) Math.Round(processedCount * 100f / totalCount) + "%)...";
+                yield return $"{Lang.Get("checking")} (" + (int) Math.Round((processedCount * 100f) / totalCount) + "%)...";
 
-                if (info.Hash != null && modVersionList.ContainsKey(info.Name)) {
+                if ((info.Hash != null) && modVersionList.ContainsKey(info.Name)) {
                     log.Debug($"Mod {info.Name}: installed hash {info.Hash}, latest hash(es) {string.Join(", ", modVersionList[info.Name].xxHash)}");
                     if (!modVersionList[info.Name].xxHash.Contains(info.Hash)) {
                         updates[modVersionList[info.Name]] = info;
@@ -50,7 +54,9 @@ namespace Olympus {
 
                 // download from GameBanana, if that fails download from mirror
                 string tempZip = Path.Combine(root, "mod-update.zip");
-                foreach (string message in new EnumeratorEnumerator { Enumerator = tryDownloadWithMirror(update.Key, messagePrefix, tempZip, mirrorPreferences) }) {
+                foreach (string message in new EnumeratorEnumerator {
+                    Enumerator = tryDownloadWithMirror(update.Key, messagePrefix, tempZip, mirrorPreferences)
+                }) {
                     yield return message;
                 }
 
@@ -136,7 +142,9 @@ namespace Olympus {
                     }
                 }
 
-                if (lastException != null) continue; // to the next mirror
+                if (lastException != null) {
+                    continue; // to the next mirror
+                }
 
                 yield return messagePrefix + ": verifying checksum";
 
@@ -171,7 +179,9 @@ namespace Olympus {
         // Why do you need to tell C# how to get an enumerator from an enumerator
         private class EnumeratorEnumerator : IEnumerable {
             public IEnumerator Enumerator { get; set; }
-            public IEnumerator GetEnumerator() => Enumerator;
+            public IEnumerator GetEnumerator() {
+                return Enumerator;
+            }
         }
 
         /// <summary>
@@ -215,8 +225,9 @@ namespace Olympus {
         private static void verifyChecksum(ModUpdateInfo update, string filePath) {
             string actualHash;
             using (HashAlgorithm hasher = XXHash64.Create())
-            using (FileStream stream = File.Open(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (FileStream stream = File.Open(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) {
                 actualHash = BitConverter.ToString(hasher.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+            }
 
             string expectedHash = update.xxHash[0];
             log.Debug($"Verifying checksum: actual hash is {actualHash}, expected hash is {expectedHash}");
@@ -246,7 +257,9 @@ namespace Olympus {
         /// This should point to a running instance of https://github.com/maddie480/EverestUpdateCheckerServer.
         /// </summary>
         public static string GetModUpdaterDatabaseUrl(bool apiMirror) {
-            if (apiMirror) return "https://everestapi.github.io/updatermirror/everest_update.yaml";
+            if (apiMirror) {
+                return "https://everestapi.github.io/updatermirror/everest_update.yaml";
+            }
 
             using (HttpClient wc = new HttpClientWithCompressionSupport()) {
                 log.Debug("Fetching mod updater database URL");

@@ -25,15 +25,15 @@ namespace Olympus {
             return null;
         }
 
-        public static CmdTask Get(string id)
-            => All.TryGetValue(id, out CmdTask task) ? task : null;
+        public static CmdTask Get(string id) {
+            return All.TryGetValue(id, out CmdTask task) ? task : null;
+        }
     }
 
     public class CmdTask : IDisposable {
         private static readonly Logger log = new Logger(nameof(CmdTask));
 
-        [ThreadStatic]
-        public static int Update;
+        [ThreadStatic] public static int Update;
 
         public readonly string ID;
 
@@ -54,7 +54,9 @@ namespace Olympus {
         public bool Paused;
 
         public CmdTask(string id, IEnumerator enumerator) {
-            EventWaitHandles = new WaitHandle[] { Event };
+            EventWaitHandles = new WaitHandle[] {
+                Event
+            };
             ID = id;
             Enumerator = enumerator;
             Status = "running";
@@ -67,7 +69,9 @@ namespace Olympus {
             Restep:
             try {
                 if (Enumerator.MoveNext()) {
-                    if (Status == "interrupted") return false;
+                    if (Status == "interrupted") {
+                        return false;
+                    }
 
                     object current = Enumerator.Current;
                     if (current is IEnumerator pass) {
@@ -79,10 +83,11 @@ namespace Olympus {
                         lock (Queue) {
                             if (Update > 0) {
                                 Update--;
-                                if (Queue.Count > 0)
+                                if (Queue.Count > 0) {
                                     Queue[Queue.Count - 1] = current;
-                                else
+                                } else {
                                     Queue.Add(current);
+                                }
                             } else {
                                 Queue.Add(current);
                             }
@@ -111,8 +116,9 @@ namespace Olympus {
                 // (and thus any open download streams) alive so resuming continues instead
                 // of restarting the work.
                 PauseEvent.WaitOne();
-                if (!(Alive = Step()))
+                if (!(Alive = Step())) {
                     break;
+                }
             }
             try {
                 Event.Set();
@@ -121,23 +127,26 @@ namespace Olympus {
         }
 
         public void Pause() {
-            if (!Alive)
+            if (!Alive) {
                 return;
+            }
             Paused = true;
             PauseEvent.Reset();
         }
 
         public void Resume() {
-            if (!Alive)
+            if (!Alive) {
                 return;
+            }
             Paused = false;
             PauseEvent.Set();
         }
 
         public object Dequeue() {
             lock (Queue) {
-                if (Queue.Count == 0)
+                if (Queue.Count == 0) {
                     return Current;
+                }
                 object rv = Queue[0];
                 Queue.RemoveAt(0);
                 return rv;
@@ -146,20 +155,22 @@ namespace Olympus {
 
         public object[] DequeueAll(int max) {
             lock (Queue) {
-                if (Queue.Count == 0)
+                if (Queue.Count == 0) {
                     return new object[0];
+                }
 
                 object[] rv;
 
-                if (max <= 0 || max <= Queue.Count) {
+                if ((max <= 0) || (max <= Queue.Count)) {
                     rv = Queue.ToArray();
                     Queue.Clear();
                     return rv;
                 }
 
                 rv = new object[max];
-                for (int i = 0; i < max; i++)
+                for (int i = 0; i < max; i++) {
                     rv[i] = Queue[i];
+                }
                 Queue.RemoveRange(0, max);
                 return rv;
             }
@@ -169,30 +180,49 @@ namespace Olympus {
             lock (Queue) {
                 if (Queue.Count > 0) {
                     if (skip) {
-                        int count = Alive || Queue.Count > 0 ? 1 : 0;
+                        int count = Alive || (Queue.Count > 0) ? 1 : 0;
                         Queue.Clear();
-                        return new object[] { Status, count, Current };
+                        return new object[] {
+                            Status,
+                            count,
+                            Current
+                        };
                     } else {
-                        return new object[] { Status, Queue.Count, Dequeue() };
+                        return new object[] {
+                            Status,
+                            Queue.Count,
+                            Dequeue()
+                        };
                     }
                 }
             }
 
-            if (Alive && Queue.Count == 0)
+            if (Alive && (Queue.Count == 0)) {
                 WaitHandle.WaitAny(EventWaitHandles);
+            }
 
             lock (Queue) {
                 if (skip) {
-                    int count = Alive || Queue.Count > 0 ? 1 : 0;
+                    int count = Alive || (Queue.Count > 0) ? 1 : 0;
                     Queue.Clear();
-                    if (Alive)
+                    if (Alive) {
                         Event.Reset();
-                    return new object[] { Status, count, Current };
+                    }
+                    return new object[] {
+                        Status,
+                        count,
+                        Current
+                    };
 
                 } else {
-                    if (Alive && Queue.Count <= 1)
+                    if (Alive && (Queue.Count <= 1)) {
                         Event.Reset();
-                    return new object[] { Status, Queue.Count, Dequeue() };
+                    }
+                    return new object[] {
+                        Status,
+                        Queue.Count,
+                        Dequeue()
+                    };
                 }
             }
         }
@@ -201,18 +231,28 @@ namespace Olympus {
             lock (Queue) {
                 if (Queue.Count > 0) {
                     object[] rv = DequeueAll(max);
-                    return new object[] { Status, Queue.Count, rv };
+                    return new object[] {
+                        Status,
+                        Queue.Count,
+                        rv
+                    };
                 }
             }
 
-            if (Alive && Queue.Count == 0)
+            if (Alive && (Queue.Count == 0)) {
                 WaitHandle.WaitAny(EventWaitHandles);
+            }
 
             lock (Queue) {
                 object[] rv = DequeueAll(max);
-                if (Alive && Queue.Count <= 0)
+                if (Alive && (Queue.Count <= 0)) {
                     Event.Reset();
-                return new object[] { Status, Queue.Count, rv };
+                }
+                return new object[] {
+                    Status,
+                    Queue.Count,
+                    rv
+                };
             }
         }
 

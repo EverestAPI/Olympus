@@ -14,16 +14,17 @@ namespace Olympus {
         public static string Version = "ERROR";
 
         private static readonly Func<SocketsHttpConnectionContext, CancellationToken, ValueTask<Stream>> connectCallback = async delegate(SocketsHttpConnectionContext ctx, CancellationToken token) {
-            if (ctx.DnsEndPoint.AddressFamily != AddressFamily.Unspecified && ctx.DnsEndPoint.AddressFamily != AddressFamily.InterNetwork) {
+            if ((ctx.DnsEndPoint.AddressFamily != AddressFamily.Unspecified) && (ctx.DnsEndPoint.AddressFamily != AddressFamily.InterNetwork)) {
                 throw new InvalidOperationException("no IPv4 address");
             }
 
-            Socket socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+            Socket socket = new Socket(SocketType.Stream, ProtocolType.Tcp) {
+                NoDelay = true
+            };
             try {
                 await socket.ConnectAsync(new DnsEndPoint(ctx.DnsEndPoint.Host, ctx.DnsEndPoint.Port, AddressFamily.InterNetwork), token).ConfigureAwait(false);
                 return new NetworkStream(socket, true);
-            }
-            catch (Exception) {
+            } catch (Exception) {
                 socket.Dispose();
                 throw;
             }
@@ -39,7 +40,7 @@ namespace Olympus {
             ConnectCallback = connectCallback
         };
 
-        public HttpClientWithCompressionSupport(bool enableCompression = true) : base(enableCompression ? compressedHandler : regularHandler, disposeHandler: false) {
+        public HttpClientWithCompressionSupport(bool enableCompression = true) : base(enableCompression ? compressedHandler : regularHandler, false) {
             DefaultRequestHeaders.Add("User-Agent", $"Olympus-Sharp/{Version} (+https://github.com/EverestAPI/Olympus)");
         }
     }

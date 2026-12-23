@@ -25,12 +25,21 @@ namespace Olympus {
             }
 
 #if WIN32
-            List<string> wanted = new List<string>() { "update", "windows.update" };
+            List<string> wanted = new List<string> {
+                "update",
+                "windows.update"
+            };
 #else
 #if !MACOS
-            List<string> wanted = new List<string>() { "update", "linux.update" };
+            List<string> wanted = new List<string> {
+                "update",
+                "linux.update"
+            };
 #else
-            List<string> wanted = new List<string>() { "update", "macos.update" };
+            List<string> wanted = new List<string> {
+                "update",
+                "macos.update"
+            };
 #endif
 #endif
 
@@ -76,12 +85,14 @@ namespace Olympus {
             string prefix = wrapName + "/";
             foreach (ZipArchiveEntry entry in wrap.Entries) {
                 string name = entry.FullName;
-                if (string.IsNullOrEmpty(name) || name.EndsWith("/"))
+                if (string.IsNullOrEmpty(name) || name.EndsWith("/")) {
                     continue;
+                }
 
                 if (!string.IsNullOrEmpty(prefix)) {
-                    if (!name.StartsWith(prefix))
+                    if (!name.StartsWith(prefix)) {
                         continue;
+                    }
                     name = name.Substring(prefix.Length);
                 }
 
@@ -92,15 +103,18 @@ namespace Olympus {
                         string toParent = Path.GetDirectoryName(to);
                         log.Debug($"{name} -> {to}");
 
-                        if (!Directory.Exists(toParent))
+                        if (!Directory.Exists(toParent)) {
                             Directory.CreateDirectory(toParent);
+                        }
 
-                        if (File.Exists(to))
+                        if (File.Exists(to)) {
                             File.Delete(to);
+                        }
 
                         using (FileStream fs = File.OpenWrite(to))
-                        using (Stream compressed = entry.Open())
+                        using (Stream compressed = entry.Open()) {
                             compressed.CopyTo(fs);
+                        }
                         break;
 
                     case "sharp.zip":
