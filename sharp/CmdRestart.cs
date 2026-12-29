@@ -21,6 +21,9 @@ namespace Olympus {
             }
 
             process.StartInfo.FileName = exe;
+#if WIN32
+            process.StartInfo.UseShellExecute = true;
+#endif
             Environment.CurrentDirectory = process.StartInfo.WorkingDirectory = Path.GetDirectoryName(exe);
 
             log.Info($"Starting Olympus process: {exe}");

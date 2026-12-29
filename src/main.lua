@@ -1119,10 +1119,15 @@ function love.keypressed(key, scancode, isrepeat)
     end
 
     if key == "f5" then
-        themer.apply(
-            (config.theme == "default" or not config.theme) and themer.default
-                or utils.loadJSON("data/themes/" .. config.theme .. ".json")
-        )
+        if love.keyboard.isDown("lctrl") then
+            sharp.restart(love.filesystem.getSource()):result()
+            love.event.quit()
+        else
+            themer.apply(
+                (config.theme == "default" or not config.theme) and themer.default
+                    or utils.loadJSON("data/themes/" .. config.theme .. ".json")
+            )
+        end
     end
 
     if key == "f6" then
