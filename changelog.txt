@@ -3,5 +3,4 @@ and only contains the latest changes.
 Its purpose is to be shown in Olympus when updating.
 
 #changelog#
-∙ Download dependencies along with new mods, and enable disabled ones (can be turned off in Options)
-∙ Technical library updates
+∙ Updated the OlympUI library
