@@ -610,8 +610,8 @@ function finder.fixRoot(root, appname)
 
     local dirs = {
         root,
-        fs.joinpath(root, appname .. ".app", "Contents", "Resources"), -- 1.3.3.0 and newer
-        fs.joinpath(root, appname .. ".app", "Contents", "MacOS"), -- pre 1.3.3.0
+        fs.joinpath(root, appname .. ".app", "Contents", "MacOS"), -- < 1.3.3.0 and >= 1.5.0.0
+        fs.joinpath(root, appname .. ".app", "Contents", "Resources"), -- 1.3.3.0 to 1.4.1.0
     }
 
     for i = 1, #dirs do
