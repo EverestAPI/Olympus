@@ -3,21 +3,18 @@ local scener = require("scener")
 local alert = require("alert")
 
 local scene = {
-    name = "Scene List"
+    name = "Scene List",
 }
 
-
 local root = uie.group({
-    uie.scrollbox(
-        uie.column({
-        }):with(uiu.fillWidth):as("scenes")
-    ):with({
-        clip = false,
-        cacheable = false
-    }):with(uiu.fill),
+    uie.scrollbox(uie.column({}):with(uiu.fillWidth):as("scenes"))
+        :with({
+            clip = false,
+            cacheable = false,
+        })
+        :with(uiu.fill),
 })
 scene.root = root
-
 
 function scene.load()
     local list = root:findChild("scenes")
@@ -37,10 +34,6 @@ function scene.load()
     end
 end
 
-
-function scene.enter()
-
-end
-
+function scene.enter() end
 
 return scene

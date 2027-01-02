@@ -8,12 +8,10 @@ local sharp = require("sharp")
 local native = require("native")
 
 local scene = {
-    name = "Threader Test"
+    name = "Threader Test",
 }
 
-
 local root
-
 
 function scene.reloadSharp()
     local all = root:findChild("all")
@@ -38,20 +36,24 @@ function scene.reloadSharp()
         list:addChild(item)
     end
 
-    list:addChild(uie.label("stresstest label please ignore #-"):with({
-        stressCount = 1,
-    }):hook({
-        update = function(orig, self, ...)
-            orig(self, ...)
-            if not self.stress then
-                self.stress = sharp.echo("stresstest label please ignore #" .. tostring(self.stressCount)):calls(function(t, text)
-                    self.stress = false
-                    self.text = text
-                    self.stressCount = self.stressCount + 1
-                end)
-            end
-        end
-    }))
+    list:addChild(uie.label("stresstest label please ignore #-")
+        :with({
+            stressCount = 1,
+        })
+        :hook({
+            update = function(orig, self, ...)
+                orig(self, ...)
+                if not self.stress then
+                    self.stress = sharp
+                        .echo("stresstest label please ignore #" .. tostring(self.stressCount))
+                        :calls(function(t, text)
+                            self.stress = false
+                            self.text = text
+                            self.stressCount = self.stressCount + 1
+                        end)
+                end
+            end,
+        }))
 
     list:addChild(uie.button("Reload", scene.reloadSharp))
 
@@ -68,13 +70,12 @@ function scene.reloadSharp()
                     "OK",
                     function()
                         scener.pop()
-                    end
-                }
+                    end,
+                },
             })
         end)
     end))
 end
-
 
 function scene.reloadRun()
     local all = root:findChild("all")
@@ -92,19 +93,20 @@ function scene.reloadRun()
 
     for i = 1, 10 do
         local item = uie.label(string.format("%02d | -", i), ui.fontMono)
-        threader.run(function()
-            require("threader").sleep(require("love.math").random() * 0.01)
-            return string.format("%02d", i)
-        end):calls(function(t, text)
-            item.text = string.format("%02d | %s", i, text)
-        end)
+        threader
+            .run(function()
+                require("threader").sleep(require("love.math").random() * 0.01)
+                return string.format("%02d", i)
+            end)
+            :calls(function(t, text)
+                item.text = string.format("%02d | %s", i, text)
+            end)
 
         list:addChild(item)
     end
 
     list:addChild(uie.button("Reload", scene.reloadRun))
 end
-
 
 function scene.reloadRoutine()
     local all = root:findChild("all")
@@ -122,12 +124,14 @@ function scene.reloadRoutine()
 
     for i = 1, 10 do
         local item = uie.label(string.format("%02d | -", i), ui.fontMono)
-        threader.routine(function()
-            require("threader").sleep(require("love.math").random() * 0.01)
-            return string.format("%02d", i)
-        end):calls(function(t, text)
-            item.text = string.format("%02d | %s", i, text)
-        end)
+        threader
+            .routine(function()
+                require("threader").sleep(require("love.math").random() * 0.01)
+                return string.format("%02d", i)
+            end)
+            :calls(function(t, text)
+                item.text = string.format("%02d | %s", i, text)
+            end)
 
         list:addChild(item)
     end
@@ -135,30 +139,31 @@ function scene.reloadRoutine()
     list:addChild(uie.button("Reload", scene.reloadRoutine))
 end
 
-
 function scene.reloadAll()
     root = uie.column({
 
-        uie.scrollbox(
-            uie.column({
-            }):with({
+        uie.scrollbox(uie.column({})
+            :with({
                 style = {
                     padding = 16,
-                }
-            }):with(uiu.fillWidth):as("all")
-        ):with({
-            style = {
-                barPadding = 16,
-            },
-            clip = false,
-            cacheable = false
-        }):with(uiu.fillWidth):with(uiu.fillHeight(true)),
+                },
+            })
+            :with(uiu.fillWidth)
+            :as("all"))
+            :with({
+                style = {
+                    barPadding = 16,
+                },
+                clip = false,
+                cacheable = false,
+            })
+            :with(uiu.fillWidth)
+            :with(uiu.fillHeight(true)),
 
-        uie.button("Reload", scene.reloadAll):with(uiu.bottombound)
-
+        uie.button("Reload", scene.reloadAll):with(uiu.bottombound),
     }):with({
         cacheable = false,
-        _fullroot = true
+        _fullroot = true,
     })
     scene.root = root
     scener.onChange(scener.current, scener.current)
@@ -168,15 +173,10 @@ function scene.reloadAll()
     scene.reloadRoutine()
 end
 
-
 function scene.load()
     scene.reloadAll()
 end
 
-
-function scene.enter()
-
-end
-
+function scene.enter() end
 
 return scene

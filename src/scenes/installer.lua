@@ -1,4 +1,4 @@
-local log = require('logger')('installer')
+local log = require("logger")("installer")
 
 local ui, uiu, uie = require("ui").quick()
 local fs = require("fs")
@@ -13,9 +13,8 @@ local alert = require("alert")
 local lang = require("lang")
 
 local scene = {
-    name = lang.get("installer")
+    name = lang.get("installer"),
 }
-
 
 local root = uie.group({
 
@@ -44,7 +43,6 @@ local root = uie.group({
                     scene.progress = scene.progressNext
                     scene.progressNext = nil
                     scene.time = scene.time + dt * tf
-
                 elseif scene.progressNext then
                     -- ??? -> progress on possibly new shape
                     if scene.progress then
@@ -56,7 +54,6 @@ local root = uie.group({
                         scene.progress = scene.progressNext
                         scene.progressNext = nil
                     end
-
                 else
                     -- ??? -> indeterminate progress
                     if scene.progress then
@@ -66,7 +63,6 @@ local root = uie.group({
                     scene.progressNext = nil
                     scene.time = scene.time + dt * tf
                 end
-
             else
                 -- General indeterminate progress time update.
                 scene.time = scene.time + dt * tf
@@ -105,7 +101,6 @@ local root = uie.group({
 
                 if progB then
                     progB = progB
-
                 else
                     local t = scene.time
                     if t < 0.5 then
@@ -118,7 +113,6 @@ local root = uie.group({
                 end
 
                 shape:draw(cmx - shape.width * 0.5, cmy - shape.height * 0.5, progA, progB)
-
             else
                 local radius = 32
 
@@ -136,7 +130,6 @@ local root = uie.group({
 
                 if progB then
                     progB = progB * edges
-
                 else
                     local t = scene.time
                     local offs = edges * t * 2
@@ -163,7 +156,7 @@ local root = uie.group({
                             f = progB
                         end
 
-                        f = (1 - f / (edges) + 0.5) * math.pi * 2
+                        f = (1 - f / edges + 0.5) * math.pi * 2
                         local x = cmx + math.sin(f) * radius
                         local y = cmy + math.cos(f) * radius
 
@@ -175,7 +168,6 @@ local root = uie.group({
                     love.graphics.line(polygon)
                 end
             end
-
 
             uiu.resetColor()
         end,
@@ -197,66 +189,75 @@ local root = uie.group({
             if shape then
                 shape:drawDebug(cmx - shape.width * 0.5, cmy - shape.height * 0.5)
             end
-        end
-
-    }):with(uiu.fillWidth):with(uiu.fillHeight(0.5 - 180)):as("canvas"),
+        end,
+    })
+        :with(uiu.fillWidth)
+        :with(uiu.fillHeight(0.5 - 180))
+        :as("canvas"),
 
     uie.group({
-        uie.paneled.column({
+        uie.paneled
+            .column({
 
-            uie.scrollbox(
-                uie.column({
+                uie.scrollbox(uie.column({
 
                     uie.label("installer.lua machine broke, please fix."),
+                })
+                    :with({
+                        clip = false,
+                        cacheable = false,
+                        locked = true,
+                    })
+                    :hook({
+                        layoutLateLazy = function(orig, self)
+                            self:layoutLate()
+                        end,
 
-                }):with({
-                    clip = false,
-                    cacheable = false,
-                    locked = true
-                }):hook({
-                    layoutLateLazy = function(orig, self)
-                        self:layoutLate()
-                    end,
+                        layoutLate = function(orig, self)
+                            orig(self)
+                            if self.locked and self.height > self.parent.height then
+                                self.y = self.parent.height - self.height
+                                self.realY = self.parent.height - self.height
+                            end
+                        end,
+                    })
+                    :with(uiu.fillWidth)
+                    :as("loglist"))
+                    :hook({
+                        onScroll = function(orig, self, mx, my, dx, dy, raw, ...)
+                            local child = self.children[1]
+                            local y1 = child.y
+                            orig(self, mx, my, dx, dy, raw, ...)
+                            local y2 = child.y
+                            if my and (not raw or dy > 0 or self.children[1].locked) then
+                                self.children[1].locked = (raw and dy > 0 or dy < 0) and y1 == y2
+                            end
+                        end,
+                    })
+                    :with(uiu.fillWidth)
+                    :with(uiu.fillHeight(true)),
 
-                    layoutLate = function(orig, self)
-                        orig(self)
-                        if self.locked and self.height > self.parent.height then
-                            self.y = self.parent.height - self.height
-                            self.realY = self.parent.height - self.height
-                        end
-                    end
-                }):with(uiu.fillWidth):as("loglist")
-            ):hook({
-                onScroll = function(orig, self, mx, my, dx, dy, raw, ...)
-                    local child = self.children[1]
-                    local y1 = child.y
-                    orig(self, mx, my, dx, dy, raw, ...)
-                    local y2 = child.y
-                    if my and (not raw or dy > 0 or self.children[1].locked) then
-                        self.children[1].locked = (raw and dy > 0 or dy < 0) and y1 == y2
-                    end
-                end
-            }):with(uiu.fillWidth):with(uiu.fillHeight(true)),
-
-            uie.group({}):with(uiu.fillWidth):with(uiu.bottombound):as("actionsholder")
-
-        }):with(uiu.fill)
-    }):with({
-        style = {
-            padding = 8
-        }
-    }):with(uiu.bottombound):with(uiu.fillWidth):with(uiu.fillHeight(0.5 + 120))
-
+                uie.group({}):with(uiu.fillWidth):with(uiu.bottombound):as("actionsholder"),
+            })
+            :with(uiu.fill),
+    })
+        :with({
+            style = {
+                padding = 8,
+            },
+        })
+        :with(uiu.bottombound)
+        :with(uiu.fillWidth)
+        :with(uiu.fillHeight(0.5 + 120)),
 }):with({
     cacheable = false,
-    _fullroot = true
+    _fullroot = true,
 })
 scene.root = root
 
 scene.canvas = root:findChild("canvas")
 scene.loglist = root:findChild("loglist")
 scene.actionsholder = root:findChild("actionsholder")
-
 
 scene.shapes = {}
 
@@ -276,7 +277,6 @@ scene.progress = 0
 scene.progressNext = 0
 scene.progressDraw = 0
 scene.autocloseDuration = 3
-
 
 function scene.update(status, progress, shape, replace)
     if status ~= nil then
@@ -312,7 +312,6 @@ function scene.update(status, progress, shape, replace)
     end
 end
 
-
 function scene.done(success, buttons, autoclose)
     if not buttons then
         buttons = success
@@ -321,9 +320,11 @@ function scene.done(success, buttons, autoclose)
 
     native.flashWindow()
 
-    local row = uie.row({}):with({
-        clip = false
-    }):with(uiu.fillWidth)
+    local row = uie.row({})
+        :with({
+            clip = false,
+        })
+        :with(uiu.fillWidth)
 
     if not autoclose then
         local listcount = #buttons
@@ -333,44 +334,37 @@ function scene.done(success, buttons, autoclose)
             if listcount == 1 then
                 btn = btn:with(uiu.fillWidth)
             else
-                btn = btn:with(uiu.fillWidth(1 / listcount + 4)):with(uiu.at((i == 1 and 0 or 4) + (i - 1) / listcount, 0))
+                btn = btn:with(uiu.fillWidth(1 / listcount + 4))
+                    :with(uiu.at((i == 1 and 0 or 4) + (i - 1) / listcount, 0))
             end
             row:addChild(btn)
         end
 
         scene.actionsholder:addChild(row:with(success and utils.importantCheck(24) or utils.important(24)))
-
     else
         -- place+start self destruct countdown
-        local countdown = uie.label(
-            string.format(lang.get("autoclosing_in_d"), scene.autocloseDuration)
-        )
-
+        local countdown = uie.label(string.format(lang.get("autoclosing_in_d"), scene.autocloseDuration))
 
         countdown = countdown:with(uiu.fillWidth):with(uiu.at(0))
         row:addChild(countdown)
 
-        threader.routine(
-            function()
-                local totalDuration = scene.autocloseDuration
-                for i = 1, totalDuration do
-                    threader.sleep(1)
-                    countdown:setText(string.format(lang.get("autoclosing_in_d"), totalDuration - i) )
-                end
-                love.event.quit()
+        threader.routine(function()
+            local totalDuration = scene.autocloseDuration
+            for i = 1, totalDuration do
+                threader.sleep(1)
+                countdown:setText(string.format(lang.get("autoclosing_in_d"), totalDuration - i))
             end
-        )
+            love.event.quit()
+        end)
 
         scene.actionsholder:addChild(row)
     end
 
     scene.actionsrow = row
-
 end
 
-
 function scene.sharpTask(id, ...)
-    local args = {...}
+    local args = { ... }
     return threader.routine(function()
         local task = sharp[id](table.unpack(args)):result()
         local batch
@@ -381,7 +375,13 @@ function scene.sharpTask(id, ...)
             for i = 1, #all do
                 local update = all[i]
                 if update ~= nil then
-                    if not last or last[1] ~= update[1] or last[2] ~= update[2] or last[3] ~= update[3] or last[4] ~= update[4] then
+                    if
+                        not last
+                        or last[1] ~= update[1]
+                        or last[2] ~= update[2]
+                        or last[3] ~= update[3]
+                        or last[4] ~= update[4]
+                    then
                         last = update
                         scene.update(update[1], update[2], update[3], update[4])
                     end
@@ -401,26 +401,32 @@ function scene.sharpTask(id, ...)
                         alert({
                             body = lang.get("you_can_ask_for_help_in_the_celeste_disc"),
                             buttons = {
-                                { lang.get("open_log_folder"), function(container)
-                                    utils.openFile(fs.getStorageDir())
-                                end },
+                                {
+                                    lang.get("open_log_folder"),
+                                    function(container)
+                                        utils.openFile(fs.getStorageDir())
+                                    end,
+                                },
 
-                                { lang.get("open_everest_website"), function(container)
-                                    utils.openURL("https://everestapi.github.io/")
-                                    container:close("website")
-                                end },
+                                {
+                                    lang.get("open_everest_website"),
+                                    function(container)
+                                        utils.openURL("https://everestapi.github.io/")
+                                        container:close("website")
+                                    end,
+                                },
 
                                 { lang.get("close") },
-                            }
+                            },
                         })
-                    end
+                    end,
                 },
                 {
                     lang.get("ok"),
                     function()
                         scener.pop(1)
-                    end
-                }
+                    end,
+                },
             })
             return false
         end
@@ -428,7 +434,6 @@ function scene.sharpTask(id, ...)
         return last[1]
     end)
 end
-
 
 function scene.enter()
     scene.shape = nil
@@ -453,7 +458,6 @@ function scene.enter()
     scener.lock()
 end
 
-
 function scene.leave()
     scener.unlock()
     native.setProgress("none", 0)
@@ -462,6 +466,5 @@ function scene.leave()
     end
     scene.onLeave = nil
 end
-
 
 return scene

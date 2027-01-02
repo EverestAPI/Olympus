@@ -10,7 +10,7 @@ local lang = require("lang")
 local scene = {
     name = lang.get("gamebanana"),
     sort = "latest",
-    categoryFilter = {}
+    categoryFilter = {},
 }
 
 local sortOptions = {
@@ -18,12 +18,12 @@ local sortOptions = {
     { text = lang.get("last_updated"), data = "updated" },
     { text = lang.get("most_downloaded"), data = "downloads" },
     { text = lang.get("most_viewed"), data = "views" },
-    { text = lang.get("most_liked"), data = "likes" }
+    { text = lang.get("most_liked"), data = "likes" },
 }
 
 -- this will be the type filter dropdown content until the type list is loaded through the API.
 local categoryOptionsTemp = {
-    { text = lang.get("all"), data = "" }
+    { text = lang.get("all"), data = "" },
 }
 
 local function generateModColumns(self)
@@ -35,165 +35,174 @@ local function generateModColumns(self)
 
     local lists = {}
     for i = 1, listcount do
-        lists[i] = uie.column({
-        }):with({
-            style = {
-                spacing = 2
-            },
-            cacheable = false
-        }):with(uiu.fillWidth(1 / listcount + 1)):with(uiu.at((i == 1 and 0 or 1) + (i - 1) / listcount, 0)):as("mods" .. tostring(i))
+        lists[i] = uie.column({})
+            :with({
+                style = {
+                    spacing = 2,
+                },
+                cacheable = false,
+            })
+            :with(uiu.fillWidth(1 / listcount + 1))
+            :with(uiu.at((i == 1 and 0 or 1) + (i - 1) / listcount, 0))
+            :as("mods" .. tostring(i))
     end
 
     return lists
 end
 
-
 local root = uie.column({
 
-    uie.scrollbox(
-        uie.column({
-            uie.dynamic():with({
+    uie.scrollbox(uie.column({
+        uie.dynamic()
+            :with({
                 cacheable = false,
-                generate = generateModColumns
-            }):with(uiu.fillWidth):as("modColumns")
-        }):with({
+                generate = generateModColumns,
+            })
+            :with(uiu.fillWidth)
+            :as("modColumns"),
+    })
+        :with({
             clip = false,
-            cacheable = false
-        }):with(uiu.fillWidth)
-    ):with({
-        style = {
-            barPadding = 16,
-        },
-        clip = false,
-        cacheable = false
-    }):with(uiu.fillWidth):with(uiu.fillHeight(59)):with(uiu.at(0, 59)),
+            cacheable = false,
+        })
+        :with(uiu.fillWidth))
+        :with({
+            style = {
+                barPadding = 16,
+            },
+            clip = false,
+            cacheable = false,
+        })
+        :with(uiu.fillWidth)
+        :with(uiu.fillHeight(59))
+        :with(uiu.at(0, 59)),
 
-    uie.paneled.column({
-        uie.group():with({
-            height = 32
-        }),
-
-        uie.row({
-
-            uie.button(
-                uie.row({
-                    uie.icon("browser"):with({ scale = 24 / 256 }),
-                    uie.label(lang.get("go_to_gamebanana_com")):with({ y = 2 })
-                }),
-                function()
-                    utils.openURL("https://gamebanana.com/games/6460")
-                end
-            ):as("openGameBananaButton"),
-
-            uie.row({
-                uie.button(uie.icon("back"):with({ scale = 24 / 256 }), function()
-                    scene.loadPage(scene.page - 1)
-                end):as("pagePrev"),
-                uie.label(lang.get("page"), ui.fontBig):with({
-                    y = config.language == "ko" and 9 or 4
-                }):as("pageLabel"),
-                uie.button(uie.icon("forward"):with({ scale = 24 / 256 }), function()
-                    scene.loadPage(scene.page + 1)
-                end):as("pageNext"),
-
-            }):with({
-                style = {
-                    spacing = 24
-                },
-                cacheable = false,
-                clip = false
-            }):hook({
-                layoutLateLazy = function(orig, self)
-                    -- Always reflow this child whenever its parent gets reflowed.
-                    self:layoutLate()
-                    self:repaint()
-                end,
-
-                layoutLate = function(orig, self)
-                    orig(self)
-                    if scene.searchLast ~= "" then
-                        -- there is a search: center the title relative to the window.
-                        self.x = math.floor(self.parent.innerWidth * 0.5 - self.width * 0.5)
-                        self.realX = math.floor(self.parent.width * 0.5 - self.width * 0.5)
-                    else
-                        -- there is no search so the dropdowns are shown: center the title between the "open GB" button and the dropdowns.
-                        local openGameBananaButton = scene.root:findChild("openGameBananaButton")
-                        local rightRow = scene.root:findChild("rightRow")
-                        local width = self.parent.innerWidth - openGameBananaButton.width - rightRow.width
-                        self.x = math.floor(width * 0.5 - self.width * 0.5 + openGameBananaButton.width)
-                        self.realX = math.floor(width * 0.5 - self.width * 0.5 + openGameBananaButton.width)
-                    end
-                end
+    uie.paneled
+        .column({
+            uie.group():with({
+                height = 32,
             }),
 
             uie.row({
-                uie.dropdown(
-                    sortOptions,
-                    function(self, value)
+
+                uie.button(
+                    uie.row({
+                        uie.icon("browser"):with({ scale = 24 / 256 }),
+                        uie.label(lang.get("go_to_gamebanana_com")):with({ y = 2 }),
+                    }),
+                    function()
+                        utils.openURL("https://gamebanana.com/games/6460")
+                    end
+                ):as("openGameBananaButton"),
+
+                uie.row({
+                    uie.button(uie.icon("back"):with({ scale = 24 / 256 }), function()
+                        scene.loadPage(scene.page - 1)
+                    end):as("pagePrev"),
+                    uie.label(lang.get("page"), ui.fontBig)
+                        :with({
+                            y = config.language == "ko" and 9 or 4,
+                        })
+                        :as("pageLabel"),
+                    uie.button(uie.icon("forward"):with({ scale = 24 / 256 }), function()
+                        scene.loadPage(scene.page + 1)
+                    end):as("pageNext"),
+                })
+                    :with({
+                        style = {
+                            spacing = 24,
+                        },
+                        cacheable = false,
+                        clip = false,
+                    })
+                    :hook({
+                        layoutLateLazy = function(orig, self)
+                            -- Always reflow this child whenever its parent gets reflowed.
+                            self:layoutLate()
+                            self:repaint()
+                        end,
+
+                        layoutLate = function(orig, self)
+                            orig(self)
+                            if scene.searchLast ~= "" then
+                                -- there is a search: center the title relative to the window.
+                                self.x = math.floor(self.parent.innerWidth * 0.5 - self.width * 0.5)
+                                self.realX = math.floor(self.parent.width * 0.5 - self.width * 0.5)
+                            else
+                                -- there is no search so the dropdowns are shown: center the title between the "open GB" button and the dropdowns.
+                                local openGameBananaButton = scene.root:findChild("openGameBananaButton")
+                                local rightRow = scene.root:findChild("rightRow")
+                                local width = self.parent.innerWidth - openGameBananaButton.width - rightRow.width
+                                self.x = math.floor(width * 0.5 - self.width * 0.5 + openGameBananaButton.width)
+                                self.realX = math.floor(width * 0.5 - self.width * 0.5 + openGameBananaButton.width)
+                            end
+                        end,
+                    }),
+
+                uie.row({
+                    uie.dropdown(sortOptions, function(self, value)
                         if value ~= scene.sort then
                             scene.sort = value
                             scene.loadPage(1)
                         end
-                    end
-                ):as("sort"),
+                    end):as("sort"),
 
-                uie.dropdownWithSubmenu(
-                    categoryOptionsTemp,
-                    function(self, value)
+                    uie.dropdownWithSubmenu(categoryOptionsTemp, function(self, value)
                         if value ~= scene.categoryFilter then
                             scene.categoryFilter = value
                             scene.loadPage(1)
                         end
-                    end
-                ):as("categoryFilter"),
+                    end):as("categoryFilter"),
 
-                uie.field(
-                    "",
-                    function(self, value, prev)
+                    uie.field("", function(self, value, prev)
                         if scene.loadPage and value == prev then
                             scene.loadPage(value)
                         end
-                    end
-                ):with({
-                    width = 200,
-                    height = 24,
-                    placeholder = lang.get("search")
-                }):as("searchBox"),
-                uie.button(uie.icon("search"):with({ scale = 24 / 256 }), function()
-                    scene.loadPage(scene.root:findChild("searchBox").text)
-                end):as("searchBtn"),
-
-            }):with({
-                style = {
-                    spacing = 8
-                },
-                cacheable = false,
-                clip = false
-            }):with(uiu.rightbound):as("rightRow")
-
-        }):with({
-            cacheable = false,
-            clip = false
-        }):with(uiu.fillWidth)
-    }):with({
-        style = {
-            patch = "ui:patches/topbar",
-            spacing = 0
-        }
-    }):with(uiu.at(0, -32)):with(uiu.fillWidth),
-
+                    end)
+                        :with({
+                            width = 200,
+                            height = 24,
+                            placeholder = lang.get("search"),
+                        })
+                        :as("searchBox"),
+                    uie.button(uie.icon("search"):with({ scale = 24 / 256 }), function()
+                        scene.loadPage(scene.root:findChild("searchBox").text)
+                    end):as("searchBtn"),
+                })
+                    :with({
+                        style = {
+                            spacing = 8,
+                        },
+                        cacheable = false,
+                        clip = false,
+                    })
+                    :with(uiu.rightbound)
+                    :as("rightRow"),
+            })
+                :with({
+                    cacheable = false,
+                    clip = false,
+                })
+                :with(uiu.fillWidth),
+        })
+        :with({
+            style = {
+                patch = "ui:patches/topbar",
+                spacing = 0,
+            },
+        })
+        :with(uiu.at(0, -32))
+        :with(uiu.fillWidth),
 }):with({
     style = {
-        spacing = 2
+        spacing = 2,
     },
     cacheable = false,
-    _fullroot = true
+    _fullroot = true,
 })
 scene.root = root
 
-
 scene.cache = {}
-
 
 scene.searchLast = ""
 
@@ -213,7 +222,8 @@ function scene.loadPage(page)
     end
 
     scene.loadingPage = threader.routine(function()
-        local lists, pagePrev, pageLabel, pageNext, sortDropdown, categoryFilterDropdown = root:findChild("modColumns", "pagePrev", "pageLabel", "pageNext", "sort", "categoryFilter")
+        local lists, pagePrev, pageLabel, pageNext, sortDropdown, categoryFilterDropdown =
+            root:findChild("modColumns", "pagePrev", "pageLabel", "pageNext", "sort", "categoryFilter")
 
         local errorPrev = root:findChild("error")
         if errorPrev then
@@ -254,16 +264,21 @@ function scene.loadPage(page)
             scene.searchLast = page
         end
 
-        local loading = uie.paneled.row({
-            uie.label(lang.get("loading")),
-            uie.spinner():with({
-                width = 16,
-                height = 16
+        local loading = uie.paneled
+            .row({
+                uie.label(lang.get("loading")),
+                uie.spinner():with({
+                    width = 16,
+                    height = 16,
+                }),
             })
-        }):with({
-            clip = false,
-            cacheable = false
-        }):with(uiu.bottombound(16)):with(uiu.rightbound(16)):as("loadingMods")
+            :with({
+                clip = false,
+                cacheable = false,
+            })
+            :with(uiu.bottombound(16))
+            :with(uiu.rightbound(16))
+            :as("loadingMods")
         scene.root:addChild(loading)
 
         local entries, entriesError
@@ -280,16 +295,23 @@ function scene.loadPage(page)
         -- 1/ the previous page button is disabled if there is a search (search does not have pagination)
         -- 2/ if a filter is active, the first page is 1
         -- 3/ if no filter is active (categoryFilter is an empty table), the first page is 0 (featured entries)
-        local hasPreviousPage = not isQuery and page > 0 and ((scene.sort == "latest" and next(scene.categoryFilter) == nil) or page > 1)
+        local hasPreviousPage = not isQuery
+            and page > 0
+            and ((scene.sort == "latest" and next(scene.categoryFilter) == nil) or page > 1)
 
         if not entries then
             loading:removeSelf()
-            root:addChild(uie.paneled.row({
-                uie.label(lang.get("error_downloading_mod_list") .. tostring(entriesError)),
-            }):with({
-                clip = false,
-                cacheable = false
-            }):with(uiu.bottombound(16)):with(uiu.rightbound(16)):as("error"))
+            root:addChild(uie.paneled
+                .row({
+                    uie.label(lang.get("error_downloading_mod_list") .. tostring(entriesError)),
+                })
+                :with({
+                    clip = false,
+                    cacheable = false,
+                })
+                :with(uiu.bottombound(16))
+                :with(uiu.rightbound(16))
+                :as("error"))
             scene.loadingPage = nil
             pagePrev.enabled = hasPreviousPage
             pageNext.enabled = not isQuery
@@ -321,22 +343,28 @@ function scene.loadPage(page)
     return scene.loadingPage
 end
 
-
 local function refreshSubcategories(categoryData)
-    local fullData, msg = threader.wrap("utils").downloadYAML(
-        config.apiMirror
-        and "https://everestapi.github.io/updatermirror/gamebanana_subcategories.yaml"
-        or "https://maddie480.ovh/celeste/gamebanana-subcategories"
-    ):result()
+    local fullData, msg = threader
+        .wrap("utils")
+        .downloadYAML(
+            config.apiMirror and "https://everestapi.github.io/updatermirror/gamebanana_subcategories.yaml"
+                or "https://maddie480.ovh/celeste/gamebanana-subcategories"
+        )
+        :result()
 
     if not fullData then
         -- Error while calling the API
-        root:addChild(uie.paneled.row({
-            uie.label(lang.get("error_downloading_subcategories_list") .. tostring(msg)),
-        }):with({
-            clip = false,
-            cacheable = false
-        }):with(uiu.bottombound(16)):with(uiu.rightbound(16)):as("error"))
+        root:addChild(uie.paneled
+            .row({
+                uie.label(lang.get("error_downloading_subcategories_list") .. tostring(msg)),
+            })
+            :with({
+                clip = false,
+                cacheable = false,
+            })
+            :with(uiu.bottombound(16))
+            :with(uiu.rightbound(16))
+            :as("error"))
 
         return false
     end
@@ -359,10 +387,10 @@ local function refreshSubcategories(categoryData)
                         -- The subcategory id is used as a category filter instead if the parent category only filters on category
                         data = {
                             categoryid = category.data.categoryid,
-                            subcategoryid = subcategory.id
+                            subcategoryid = subcategory.id,
                         },
                         -- If selecting the "All" option, the dropdown should use the category's label instead
-                        dropdownText = not subcategory.id and category.text
+                        dropdownText = not subcategory.id and category.text,
                     })
                 end
 
@@ -386,20 +414,27 @@ function scene.load()
 
     -- Load the categories / item types list upon entering the GameBanana screen
     threader.routine(function()
-        local data, msg = threader.wrap("utils").downloadYAML(
-            config.apiMirror
-            and "https://everestapi.github.io/updatermirror/gamebanana_categories.yaml"
-            or "https://maddie480.ovh/celeste/gamebanana-categories"
-        ):result()
+        local data, msg = threader
+            .wrap("utils")
+            .downloadYAML(
+                config.apiMirror and "https://everestapi.github.io/updatermirror/gamebanana_categories.yaml"
+                    or "https://maddie480.ovh/celeste/gamebanana-categories"
+            )
+            :result()
 
         if not data then
             -- Error while calling the API
-            root:addChild(uie.paneled.row({
-                uie.label(lang.get("error_downloading_categories_list") .. tostring(msg)),
-            }):with({
-                clip = false,
-                cacheable = false
-            }):with(uiu.bottombound(16)):with(uiu.rightbound(16)):as("error"))
+            root:addChild(uie.paneled
+                .row({
+                    uie.label(lang.get("error_downloading_categories_list") .. tostring(msg)),
+                })
+                :with({
+                    clip = false,
+                    cacheable = false,
+                })
+                :with(uiu.bottombound(16))
+                :with(uiu.rightbound(16))
+                :as("error"))
         else
             -- Convert the list retrieved from the API to a dropdown option list
             local allTypes = {}
@@ -407,8 +442,8 @@ function scene.load()
                 table.insert(allTypes, {
                     text = category.formatted .. " (" .. category.count .. ")",
                     data = {
-                        categoryid = category.categoryid
-                    }
+                        categoryid = category.categoryid,
+                    },
                 })
             end
 
@@ -425,19 +460,13 @@ function scene.load()
             categoryFilterDropdown:reflow()
         end
     end)
-
-
 end
 
-
-function scene.enter()
-
-end
+function scene.enter() end
 
 function scene.downloadFeaturedEntries()
     local url = (
-        config.apiMirror
-        and "https://everestapi.github.io/updatermirror/gamebanana_featured.json"
+        config.apiMirror and "https://everestapi.github.io/updatermirror/gamebanana_featured.json"
         or "https://maddie480.ovh/celeste/gamebanana-featured"
     )
     local data = scene.cache[url]
@@ -524,15 +553,15 @@ function scene.item(info)
     }
 
     local function formatContentWarning(warnings, introductoryLine)
-        local contentWarnings = ''
+        local contentWarnings = ""
         local maxLevel = 1
         for _, warn in ipairs(warnings) do
-            if contentWarnings == '' then
-                contentWarnings = {introductoryLine}
+            if contentWarnings == "" then
+                contentWarnings = { introductoryLine }
             end
             local severity = tonumber(warn.Severity) -- the emulator makes it a string
             table.insert(contentWarnings, warningColorPalette[severity])
-            table.insert(contentWarnings, '\n- ' .. warn.Name)
+            table.insert(contentWarnings, "\n- " .. warn.Name)
             if maxLevel < severity then
                 maxLevel = severity
             end
@@ -541,8 +570,8 @@ function scene.item(info)
     end
 
     -- Not translating those, because the labels are lifted straight from the source and are going to be in English anyway
-    local contentWarnings, contentWarningsColor = formatContentWarning(info.ContentWarnings, 'Content Warnings:')
-    local aiWarnings, aiWarningsColor = formatContentWarning(info.AIWarnings, 'AI was used for:')
+    local contentWarnings, contentWarningsColor = formatContentWarning(info.ContentWarnings, "Content Warnings:")
+    local aiWarnings, aiWarningsColor = formatContentWarning(info.AIWarnings, "AI was used for:")
 
     local containsEverestYaml = false
 
@@ -557,37 +586,42 @@ function scene.item(info)
     end
 
     local item = uie.group({
-        uie.group({
-        }):with({
-            clip = false,
-            cacheable = false
-        }):with(uiu.fill):as("bgholder"),
+        uie.group({})
+            :with({
+                clip = false,
+                cacheable = false,
+            })
+            :with(uiu.fill)
+            :as("bgholder"),
 
-        uie.panel({
-        }):hook({
-            layoutLateLazy = function(orig, self)
-                -- Always reflow this child whenever its parent gets reflowed.
-                self:layoutLate()
-                self:repaint()
-            end,
+        uie.panel({})
+            :hook({
+                layoutLateLazy = function(orig, self)
+                    -- Always reflow this child whenever its parent gets reflowed.
+                    self:layoutLate()
+                    self:repaint()
+                end,
 
-            layoutLate = function(orig, self)
-                orig(self)
-                local style = self.style
-                style.bg = nil
-                local boxBG = style.bg
-                -- FIXME: blur is very taxing!
-                style.bg = { boxBG[1], boxBG[2], boxBG[3], 0.95 }
-            end
-        }):with({
-            style = {
-                padding = 0,
-                radius = 0,
-                patch = false
-            },
-            clip = false,
-            cacheable = false
-        }):with(uiu.fill):as("bgdarken"),
+                layoutLate = function(orig, self)
+                    orig(self)
+                    local style = self.style
+                    style.bg = nil
+                    local boxBG = style.bg
+                    -- FIXME: blur is very taxing!
+                    style.bg = { boxBG[1], boxBG[2], boxBG[3], 0.95 }
+                end,
+            })
+            :with({
+                style = {
+                    padding = 0,
+                    radius = 0,
+                    patch = false,
+                },
+                clip = false,
+                cacheable = false,
+            })
+            :with(uiu.fill)
+            :as("bgdarken"),
 
         uie.group({
 
@@ -605,196 +639,236 @@ function scene.item(info)
                             }):as("imgholder"),
 
                             uie.column({
-                                uie.label({ { 1, 1, 1, 0.5 }, os.date(lang.get("y_m_d_h_m_s"), date) .. "\n" .. uiu.countformat(views, lang.get("d_view"), lang.get("d_views")) .. " ∙ " .. uiu.countformat(likes, lang.get("d_like"), lang.get("d_likes")) .. "\n" .. uiu.countformat(downloads, lang.get("d_download"), lang.get("d_downloads")), }):as("stats"),
-                            }):with(uiu.fillWidth(16, true))
+                                uie.label({
+                                    { 1, 1, 1, 0.5 },
+                                    os.date(lang.get("y_m_d_h_m_s"), date)
+                                        .. "\n"
+                                        .. uiu.countformat(views, lang.get("d_view"), lang.get("d_views"))
+                                        .. " ∙ "
+                                        .. uiu.countformat(likes, lang.get("d_like"), lang.get("d_likes"))
+                                        .. "\n"
+                                        .. uiu.countformat(downloads, lang.get("d_download"), lang.get("d_downloads")),
+                                }):as("stats"),
+                            }):with(uiu.fillWidth(16, true)),
+                        })
+                            :with({ style = { spacing = 16 } })
+                            :with(uiu.fillWidth),
 
-                        }):with({ style = { spacing = 16 } }):with(uiu.fillWidth),
-
-                        description and #description ~= 0 and uie.label(description):with({ wrap = true }):as("description"),
-
-                    }):with({
-                        clip = false,
-                        cacheable = false
-                    }):with(uiu.fillWidth),
+                        description and #description ~= 0 and uie.label(description)
+                            :with({ wrap = true })
+                            :as("description"),
+                    })
+                        :with({
+                            clip = false,
+                            cacheable = false,
+                        })
+                        :with(uiu.fillWidth),
 
                     uie.row({
-                        (contentWarnings ~= '' and uie.icon("warning"):with({
-                            style = { color = contentWarningsColor },
-                            tooltipText = contentWarnings,
-                            tooltipWaitDuration = 0,
-                            interactive = 1
-                        }):with(utils.verticalCenter) or uie.group()),
-
-                        (aiWarnings ~= '' and uie.icon("aiwarning"):with({
-                            style = { color = aiWarningsColor },
-                            tooltipText = aiWarnings,
-                            tooltipWaitDuration = 0,
-                            interactive = 1
-                        }):with(utils.verticalCenter) or uie.group()),
-
-                        uie.button(
-                            uie.icon("browser"):with({ scale = 24 / 256 }),
-                            function()
-                                utils.openURL(website)
-                            end
+                        (
+                            contentWarnings ~= ""
+                                and uie.icon("warning")
+                                    :with({
+                                        style = { color = contentWarningsColor },
+                                        tooltipText = contentWarnings,
+                                        tooltipWaitDuration = 0,
+                                        interactive = 1,
+                                    })
+                                    :with(utils.verticalCenter)
+                            or uie.group()
                         ),
 
-                        uie.button(
-                            uie.icon("article"):with({ scale = 24 / 256 }),
-                            function()
-                                alert({
-                                    title = name,
-                                    body = uie.scrollbox(
-                                        uie.label(utils.cleanHTML(text)):with({
-                                            wrap = true
-                                        })
-                                    ):with(uiu.fillWidth):with(uiu.fillHeight(true)),
-                                    buttons = {
-                                        {
-                                            lang.get("open_in_browser"),
-                                            function()
-                                                utils.openURL(website)
-                                            end
-                                        },
-                                        { lang.get("close") }
+                        (
+                            aiWarnings ~= ""
+                                and uie.icon("aiwarning")
+                                    :with({
+                                        style = { color = aiWarningsColor },
+                                        tooltipText = aiWarnings,
+                                        tooltipWaitDuration = 0,
+                                        interactive = 1,
+                                    })
+                                    :with(utils.verticalCenter)
+                            or uie.group()
+                        ),
+
+                        uie.button(uie.icon("browser"):with({ scale = 24 / 256 }), function()
+                            utils.openURL(website)
+                        end),
+
+                        uie.button(uie.icon("article"):with({ scale = 24 / 256 }), function()
+                            alert({
+                                title = name,
+                                body = uie.scrollbox(uie.label(utils.cleanHTML(text)):with({
+                                    wrap = true,
+                                }))
+                                    :with(uiu.fillWidth)
+                                    :with(uiu.fillHeight(true)),
+                                buttons = {
+                                    {
+                                        lang.get("open_in_browser"),
+                                        function()
+                                            utils.openURL(website)
+                                        end,
                                     },
-                                    init = function(container)
-                                        container:findChild("box"):with({
-                                            width = 800
-                                        }):with(uiu.fillHeight(64))
-                                        container:findChild("buttons"):with(uiu.bottombound)
-                                    end
-                                })
+                                    { lang.get("close") },
+                                },
+                                init = function(container)
+                                    container
+                                        :findChild("box")
+                                        :with({
+                                            width = 800,
+                                        })
+                                        :with(uiu.fillHeight(64))
+                                    container:findChild("buttons"):with(uiu.bottombound)
+                                end,
+                            })
+                        end),
+
+                        uie.buttonGreen(uie.icon("download"):with({ scale = 24 / 256 }), function()
+                            local btns = {}
+
+                            for _, file in ipairs(files) do
+                                if file.HasEverestYaml then
+                                    btns[#btns + 1] = file
+                                end
                             end
-                        ),
 
-                        uie.buttonGreen(
-                            uie.icon("download"):with({ scale = 24 / 256 }),
-                            function()
-                                local btns = {}
+                            for i = 1, #btns do
+                                local file = btns[i]
+                                btns[i] = uie[i == 1 and "buttonGreen" or "button"]({
+                                    { 1, 1, 1, 1 },
+                                    file.Name,
+                                    { 1, 1, 1, 0.5 },
+                                    " ∙ "
+                                        .. os.date(lang.get("y_m_d_h_m_s"), file.CreatedDate)
+                                        .. " ∙ "
+                                        .. uiu.countformat(
+                                            file.Downloads,
+                                            lang.get("d_download"),
+                                            lang.get("d_downloads")
+                                        ),
+                                    { 1, 1, 1, 0.5 },
+                                    "\n" .. file.Description,
+                                }, function(self)
+                                    modinstaller.install(file.URL, file.MirrorName, nil, nil, name)
+                                    self:getParent("container"):close(lang.get("ok"))
+                                end)
+                            end
 
-                                for _, file in ipairs(files) do
-                                    if file.HasEverestYaml then
-                                        btns[#btns + 1] = file
-                                    end
-                                end
+                            if #btns == 0 then
+                                return
+                            end
 
-                                for i = 1, #btns do
-                                    local file = btns[i]
-                                    btns[i] = uie[i == 1 and "buttonGreen" or "button"](
-                                        { { 1, 1, 1, 1 }, file.Name, { 1, 1, 1, 0.5 }, " ∙ " .. os.date(lang.get("y_m_d_h_m_s"), file.CreatedDate) .. " ∙ " .. uiu.countformat(file.Downloads, lang.get("d_download"), lang.get("d_downloads")), { 1, 1, 1, 0.5 }, "\n" .. file.Description},
-                                        function(self)
-                                            modinstaller.install(file.URL, file.MirrorName, nil, nil, name)
-                                            self:getParent("container"):close(lang.get("ok"))
-                                        end
-                                    )
-                                end
+                            alert({
+                                title = name,
+                                body = uie.scrollbox(uie.column(btns)),
+                                init = function(container)
+                                    btns[#btns + 1] = uie.button(lang.get("close"), function()
+                                        container:close(lang.get("close"))
+                                    end)
+                                    container:findChild("buttons"):removeSelf()
 
-                                if #btns == 0 then
-                                    return
-                                end
+                                    local body = container:findChild("body")
 
-                                alert({
-                                    title = name,
-                                    body = uie.scrollbox(uie.column(btns)),
-                                    init = function(container)
-                                        btns[#btns + 1] = uie.button(lang.get("close"), function()
-                                            container:close(lang.get("close"))
-                                        end)
-                                        container:findChild("buttons"):removeSelf()
-
-                                        local body = container:findChild("body")
-
-                                        if #btns < 6 then
-                                            body:with({
-                                                calcSize = uie.group.calcSize
-                                            })
-                                            container:hook({
-                                                awake = function(orig, self)
-                                                    orig(self)
-                                                    self:layoutLazy()
-                                                    self:layoutLateLazy()
-                                                    if self:findChild("title").width > body.width then
-                                                        body:with(uiu.fillWidth)
-                                                        local el = body.children[1]
-                                                        el:with(uiu.fillWidth)
-                                                        local children = el.children
-                                                        for i = 1, #children do
-                                                            children[i]:with(uiu.fillWidth)
-                                                        end
-                                                    else
-                                                        local el = body.children[1]
-                                                        local children = el.children
-                                                        local widest = 0
-                                                        for i = 1, #children do
-                                                            local width = children[i].width
-                                                            if width > widest then
-                                                                widest = width
-                                                            end
-                                                        end
-                                                        for i = 1, #children do
-                                                            if children[i].width < widest then
-                                                                children[i]:with(uiu.fillWidth):reflow()
-                                                            end
+                                    if #btns < 6 then
+                                        body:with({
+                                            calcSize = uie.group.calcSize,
+                                        })
+                                        container:hook({
+                                            awake = function(orig, self)
+                                                orig(self)
+                                                self:layoutLazy()
+                                                self:layoutLateLazy()
+                                                if self:findChild("title").width > body.width then
+                                                    body:with(uiu.fillWidth)
+                                                    local el = body.children[1]
+                                                    el:with(uiu.fillWidth)
+                                                    local children = el.children
+                                                    for i = 1, #children do
+                                                        children[i]:with(uiu.fillWidth)
+                                                    end
+                                                else
+                                                    local el = body.children[1]
+                                                    local children = el.children
+                                                    local widest = 0
+                                                    for i = 1, #children do
+                                                        local width = children[i].width
+                                                        if width > widest then
+                                                            widest = width
                                                         end
                                                     end
-                                                    self:reflowDown()
-                                                    self:reflow()
+                                                    for i = 1, #children do
+                                                        if children[i].width < widest then
+                                                            children[i]:with(uiu.fillWidth):reflow()
+                                                        end
+                                                    end
                                                 end
-                                            })
-
-                                        else
-                                            body:with(uiu.fillWidth):with(uiu.fillHeight(true))
-                                            local el = body.children[1]
-                                            el:with(uiu.fillWidth)
-                                            local children = el.children
-                                            for i = 1, #children do
-                                                children[i]:with(uiu.fillWidth)
-                                                children[i].label.wrap = true
-                                            end
-                                            container:findChild("box"):with({
-                                                width = 800
-                                            }):with(uiu.fillHeight(64))
+                                                self:reflowDown()
+                                                self:reflow()
+                                            end,
+                                        })
+                                    else
+                                        body:with(uiu.fillWidth):with(uiu.fillHeight(true))
+                                        local el = body.children[1]
+                                        el:with(uiu.fillWidth)
+                                        local children = el.children
+                                        for i = 1, #children do
+                                            children[i]:with(uiu.fillWidth)
+                                            children[i].label.wrap = true
                                         end
+                                        container
+                                            :findChild("box")
+                                            :with({
+                                                width = 800,
+                                            })
+                                            :with(uiu.fillHeight(64))
                                     end
-                                })
-                            end
-                        ):with({
+                                end,
+                            })
+                        end)
+                            :with({
+                                clip = false,
+                                cacheable = false,
+                            })
+                            :with({
+                                enabled = containsEverestYaml,
+                            }),
+                    })
+                        :with({
                             clip = false,
-                            cacheable = false
-                        }):with({
-                            enabled = containsEverestYaml
+                            cacheable = false,
                         })
-
-                    }):with({
+                        :with(uiu.rightbound),
+                })
+                    :with({
                         clip = false,
-                        cacheable = false
-                    }):with(uiu.rightbound)
-
-                }):with({
+                        cacheable = false,
+                    })
+                    :with(uiu.fillWidth),
+            })
+                :with({
                     clip = false,
-                    cacheable = false
-                }):with(uiu.fillWidth),
-
-            }):with({
+                    cacheable = false,
+                })
+                :with(uiu.fillWidth)
+                :as("content"),
+        })
+            :with({
+                style = {
+                    padding = 16,
+                },
                 clip = false,
-                cacheable = false
-            }):with(uiu.fillWidth):as("content"),
-
-        }):with({
-            style = {
-                padding = 16
-            },
+                cacheable = false,
+            })
+            :with(uiu.fillWidth),
+    })
+        :with({
+            cacheForce = true,
+            cachePadding = 0,
             clip = false,
-            cacheable = false
-        }):with(uiu.fillWidth)
-
-    }):with({
-        cacheForce = true,
-        cachePadding = 0,
-        clip = false,
-        cacheable = false
-    }):with(uiu.fillWidth)
+            cacheable = false,
+        })
+        :with(uiu.fillWidth)
 
     threader.routine(function()
         local utilsAsync = threader.wrap("utils")
@@ -842,64 +916,77 @@ function scene.item(info)
         imgholder.children[1]:removeSelf()
         if bg then
             local effect = ui.root:findChild("bg").effect
-            bg = uie.image(bg):with({
-                cacheForce = true,
-                cachePadding = 0
-            }):hook({
-                update = function(orig, self)
-                    local image = self._image
-                    local width, height = image:getWidth(), image:getHeight()
-                    local fwidth, fheight = love.graphics.getWidth(), love.graphics.getHeight()
+            bg = uie.image(bg)
+                :with({
+                    cacheForce = true,
+                    cachePadding = 0,
+                })
+                :hook({
+                    update = function(orig, self)
+                        local image = self._image
+                        local width, height = image:getWidth(), image:getHeight()
+                        local fwidth, fheight = love.graphics.getWidth(), love.graphics.getHeight()
 
-                    if width >= height then
-                        self.scale = (fwidth + 512) / width
+                        if width >= height then
+                            self.scale = (fwidth + 512) / width
+                        else
+                            self.scale = (fheight + 512) / height
+                        end
 
-                    else
-                        self.scale = (fheight + 512) / height
-                    end
+                        self.ix = fwidth * 0.5
+                            - width * self.scale * 0.5
+                            - (ui.mouseX - fwidth * 0.5) * 0.013 * config.parallax
+                        self.iy = fheight * 0.5
+                            - height * self.scale * 0.5
+                            - (ui.mouseY - fheight * 0.5) * 0.013 * config.parallax
 
-                    self.ix = fwidth * 0.5 - width * self.scale * 0.5 - (ui.mouseX - fwidth * 0.5) * 0.013 * config.parallax
-                    self.iy = fheight * 0.5 - height * self.scale * 0.5 - (ui.mouseY - fheight * 0.5) * 0.013 * config.parallax
+                        if orig then
+                            orig(self)
+                        end
+                    end,
 
-                    if orig then
-                        orig(self)
-                    end
-                end,
+                    drawBG = function(orig, self)
+                        if not self.ix then
+                            self:update()
+                        end
+                        love.graphics.draw(
+                            self._image,
+                            self.ix - self.screenX * 0.8,
+                            self.iy - self.screenY * 0.8,
+                            0,
+                            self.scale,
+                            self.scale
+                        )
+                    end,
 
-                drawBG = function(orig, self)
-                    if not self.ix then
-                        self:update()
-                    end
-                    love.graphics.draw(self._image, self.ix - self.screenX * 0.8, self.iy - self.screenY * 0.8, 0, self.scale, self.scale)
-                end,
+                    draw = function(orig, self)
+                        if not config.quality.bg then
+                            return
+                        end
 
-                draw = function(orig, self)
-                    if not config.quality.bg then
-                        return
-                    end
+                        love.graphics.push()
+                        love.graphics.origin()
 
-                    love.graphics.push()
-                    love.graphics.origin()
+                        love.graphics.setColor(1, 1, 1, 1)
 
-                    love.graphics.setColor(1, 1, 1, 1)
+                        -- FIXME: blur is very taxing!
+                        if false and (not ui.debug.draw and config.quality.bgBlur) then
+                            effect(self.drawBG, self)
+                        else
+                            self:drawBG()
+                        end
 
-                    -- FIXME: blur is very taxing!
-                    if false and (not ui.debug.draw and config.quality.bgBlur) then
-                        effect(self.drawBG, self)
-                    else
-                        self:drawBG()
-                    end
+                        love.graphics.pop()
 
-                    love.graphics.pop()
-
-                    uiu.resetColor()
-                end
-            }):with(uiu.fill)
+                        uiu.resetColor()
+                    end,
+                })
+                :with(uiu.fill)
             bgholder:addChild(bg)
         end
         if img then
             img = uie.image(img):with({
-                scaleRoundAuto = "auto"
+                scaleRoundAuto = "auto",
             })
             if img.image:getWidth() > 100 then
                 img.scale = 100 / img.image:getWidth()
@@ -911,6 +998,5 @@ function scene.item(info)
 
     return item
 end
-
 
 return scene

@@ -9,33 +9,33 @@ local sharp = require("sharp")
 local lang = require("lang")
 
 local scene = {
-    name = lang.get("install_manager")
+    name = lang.get("install_manager"),
 }
-
 
 local root = uie.column({
 
-    uie.scrollbox(
-        uie.column({
-        }):with({
+    uie.scrollbox(uie.column({})
+        :with({
             style = {
                 padding = 16,
-            }
-        }):with(uiu.fillWidth):as("installs")
-    ):with({
-        style = {
-            barPadding = 16,
-        },
-        clip = false,
-        cacheable = false
-    }):with(uiu.fillWidth):with(uiu.fillHeight(true)),
-
+            },
+        })
+        :with(uiu.fillWidth)
+        :as("installs"))
+        :with({
+            style = {
+                barPadding = 16,
+            },
+            clip = false,
+            cacheable = false,
+        })
+        :with(uiu.fillWidth)
+        :with(uiu.fillHeight(true)),
 }):with({
     cacheable = false,
-    _fullroot = true
+    _fullroot = true,
 })
 scene.root = root
-
 
 function scene.browse()
     return threader.routine(function()
@@ -44,10 +44,8 @@ function scene.browse()
         local path
         if userOS == "Windows" then
             path = utils.promptForFile("exe")
-
         elseif userOS == "Linux" then
             path = utils.promptForFile("exe", "bin.x86", "bin.x86_64")
-
         elseif userOS == "OS X" then
             path = utils.promptForFile("app", "exe", "bin.osx")
         end
@@ -68,7 +66,7 @@ function scene.browse()
 
         local entry = {
             type = "manual",
-            path = path
+            path = path,
         }
 
         local found = foundT:result()
@@ -87,11 +85,10 @@ function scene.browse()
     end)
 end
 
-
 function scene.createEntry(list, entry, manualIndex)
-    local labelVersion = uie.label({{1, 1, 1, 0.5}, lang.get("scanning")})
+    local labelVersion = uie.label({ { 1, 1, 1, 0.5 }, lang.get("scanning") })
     sharp.getVersionString(entry.path):calls(function(t, version)
-        labelVersion.text = {{1, 1, 1, 0.5}, version or "???"}
+        labelVersion.text = { { 1, 1, 1, 0.5 }, version or "???" }
     end)
 
     local imgStatus, img
@@ -102,104 +99,112 @@ function scene.createEntry(list, entry, manualIndex)
 
     local row = uie.row({
         (img and img:with({
-            scale = 48 / 128
+            scale = 48 / 128,
         }) or false),
 
         uie.column({
-            manualIndex and uie.field(
-                entry.name,
-                function(self, value)
-                    entry.name = value
-                    config.save()
-                end
-            ):with(uiu.fillWidth),
+            manualIndex and uie.field(entry.name, function(self, value)
+                entry.name = value
+                config.save()
+            end):with(uiu.fillWidth),
             uie.label(entry.path),
-            labelVersion
-        }):with({
-            clip = false,
-            cacheable = false
-        }):with(uiu.fillWidth(8, true)),
+            labelVersion,
+        })
+            :with({
+                clip = false,
+                cacheable = false,
+            })
+            :with(uiu.fillWidth(8, true)),
 
         uie.column({
 
             uie.row({
 
-                manualIndex and uie.button(uie.icon("up"), function()
-                    local installs = config.installs
-                    table.insert(installs, manualIndex - 1, table.remove(installs, manualIndex))
-                    config.installs = installs
-                    config.save()
-                    scene.reloadAll()
-                end):with({
-                    enabled = manualIndex > 1
-                }),
-
-                manualIndex and uie.button(uie.icon("down"), function()
-                    local installs = config.installs
-                    table.insert(installs, manualIndex + 1, table.remove(installs, manualIndex))
-                    config.installs = installs
-                    config.save()
-                    scene.reloadAll()
-                end):with({
-                    enabled = manualIndex < #config.installs
-                }),
-
-                entry.type ~= "debug" and (
-                    manualIndex and
-                    uie.button(lang.get("remove"), function()
+                manualIndex
+                    and uie.button(uie.icon("up"), function()
                         local installs = config.installs
-                        table.remove(installs, manualIndex)
+                        table.insert(installs, manualIndex - 1, table.remove(installs, manualIndex))
                         config.installs = installs
                         config.save()
                         scene.reloadAll()
-                    end)
+                    end):with({
+                        enabled = manualIndex > 1,
+                    }),
 
-                    or
-                    uie.button(lang.get("add"), function()
-                        local function add()
-                            local installs = config.installs
-                            entry.name = string.format("%s (#%d)", entry.type, #installs + 1)
-                            installs[#installs + 1] = entry
-                            config.installs = installs
-                            config.save()
-                            scene.reloadAll()
-                        end
+                manualIndex
+                    and uie.button(uie.icon("down"), function()
+                        local installs = config.installs
+                        table.insert(installs, manualIndex + 1, table.remove(installs, manualIndex))
+                        config.installs = installs
+                        config.save()
+                        scene.reloadAll()
+                    end):with({
+                        enabled = manualIndex < #config.installs,
+                    }),
 
-                        if entry.type == "uwp" then
-                            alert({
-                                force = true,
-                                body = lang.get("the_uwp_xbox_microsoft_store_version_of_"),
-                                buttons = {
-                                    { lang.get("ok"), function(container)
-                                        if love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift") then
-                                            add()
-                                        end
-                                        container:close(lang.get("ok"))
-                                    end }
-                                },
-                                init = function(container)
-                                    container:findChild("buttons").children[1]:hook({
-                                        update = function(orig, self, dt)
-                                            orig(self, dt)
-                                            if love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift") then
-                                                self.text = lang.get("i_know_what_i_m_doing")
-                                            else
-                                                self.text = lang.get("ok")
-                                            end
-                                        end
-                                    })
-                                end
-                            })
+                entry.type ~= "debug"
+                    and (
+                        manualIndex
+                            and uie.button(lang.get("remove"), function()
+                                local installs = config.installs
+                                table.remove(installs, manualIndex)
+                                config.installs = installs
+                                config.save()
+                                scene.reloadAll()
+                            end)
+                        or uie.button(lang.get("add"), function()
+                            local function add()
+                                local installs = config.installs
+                                entry.name = string.format("%s (#%d)", entry.type, #installs + 1)
+                                installs[#installs + 1] = entry
+                                config.installs = installs
+                                config.save()
+                                scene.reloadAll()
+                            end
 
-                        else
-                            add()
-                        end
-                    end):with(entry.type == "uwp" and utils.important(24) or utils.importantCheck(24, function() return #config.installs == 0 end))
-                )
-
-            }):with({
-                clip = false
-            }):with(uiu.rightbound),
+                            if entry.type == "uwp" then
+                                alert({
+                                    force = true,
+                                    body = lang.get("the_uwp_xbox_microsoft_store_version_of_"),
+                                    buttons = {
+                                        {
+                                            lang.get("ok"),
+                                            function(container)
+                                                if love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift") then
+                                                    add()
+                                                end
+                                                container:close(lang.get("ok"))
+                                            end,
+                                        },
+                                    },
+                                    init = function(container)
+                                        container:findChild("buttons").children[1]:hook({
+                                            update = function(orig, self, dt)
+                                                orig(self, dt)
+                                                if love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift") then
+                                                    self.text = lang.get("i_know_what_i_m_doing")
+                                                else
+                                                    self.text = lang.get("ok")
+                                                end
+                                            end,
+                                        })
+                                    end,
+                                })
+                            else
+                                add()
+                            end
+                        end):with(
+                            entry.type == "uwp" and utils.important(24)
+                                or utils.importantCheck(24, function()
+                                    return #config.installs == 0
+                                end)
+                        )
+                    ),
+            })
+                :with({
+                    clip = false,
+                })
+                :with(uiu.rightbound),
 
             uie.row({
 
@@ -213,32 +218,32 @@ function scene.createEntry(list, entry, manualIndex)
                                 function(container)
                                     utils.openURL("steam://validate/504230")
                                     container:close(lang.get("yes"))
-                                end
+                                end,
                             },
 
                             { lang.get("no") },
-                        }
+                        },
                     })
                 end),
 
                 uie.button(lang.get("browse"), function()
                     utils.openFile(entry.path)
                 end),
-
-            }):with({
-                clip = false
-            }):with(uiu.rightbound)
-
-        }):with({
-            clip = false,
-            cacheable = false
-        }):with(uiu.rightbound)
-
+            })
+                :with({
+                    clip = false,
+                })
+                :with(uiu.rightbound),
+        })
+            :with({
+                clip = false,
+                cacheable = false,
+            })
+            :with(uiu.rightbound),
     }):with(uiu.fillWidth)
 
     list:addChild(row)
 end
-
 
 function scene.reloadManual()
     return threader.routine(function()
@@ -266,7 +271,6 @@ function scene.reloadManual()
                 scene.createEntry(listManual, entry, i)
                 threader.await()
             end
-
         else
             foundAny = false
             local info = uie.label(lang.get("olympus_needs_to_know_which_celeste_inst1"))
@@ -289,10 +293,13 @@ function scene.reloadManual()
             end
         end
 
-        listManual:addChild(uie.button(lang.get("manually_select_celeste_exe"), scene.browse):with(utils.important(24, function() return not foundAny end)))
+        listManual:addChild(
+            uie.button(lang.get("manually_select_celeste_exe"), scene.browse):with(utils.important(24, function()
+                return not foundAny
+            end))
+        )
     end)
 end
-
 
 function scene.reloadFound()
     return threader.routine(function()
@@ -318,9 +325,11 @@ function scene.reloadFound()
             end
 
             if not listFound then
-                listFound = uie.paneled.column({
-                    uie.label(lang.get("found"), ui.fontBig)
-                }):with(uiu.fillWidth)
+                listFound = uie.paneled
+                    .column({
+                        uie.label(lang.get("found"), ui.fontBig),
+                    })
+                    :with(uiu.fillWidth)
 
                 listMain:addChild(listFound:as("listFound"))
                 threader.await()
@@ -331,7 +340,6 @@ function scene.reloadFound()
 
             ::next::
         end
-
     end)
 end
 
@@ -347,16 +355,21 @@ function scene.reloadAll()
         loading:removeSelf()
     end
 
-    loading = uie.paneled.row({
-        uie.label(lang.get("loading")),
-        uie.spinner():with({
-            width = 16,
-            height = 16
+    loading = uie.paneled
+        .row({
+            uie.label(lang.get("loading")),
+            uie.spinner():with({
+                width = 16,
+                height = 16,
+            }),
         })
-    }):with({
-        clip = false,
-        cacheable = false
-    }):with(uiu.bottombound(16)):with(uiu.rightbound(16)):as("loadingInstalls")
+        :with({
+            clip = false,
+            cacheable = false,
+        })
+        :with(uiu.bottombound(16))
+        :with(uiu.rightbound(16))
+        :as("loadingInstalls")
     root:addChild(loading)
 
     reloading = 2
@@ -374,15 +387,10 @@ function scene.reloadAll()
     scene.reloadFound():calls(done)
 end
 
-
 function scene.load()
     scene.reloadAll()
 end
 
-
-function scene.enter()
-
-end
-
+function scene.enter() end
 
 return scene

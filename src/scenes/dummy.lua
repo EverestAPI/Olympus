@@ -7,25 +7,16 @@ local config = require("config")
 local sharp = require("sharp")
 
 local scene = {
-    name = "Dummy Scene"
+    name = "Dummy Scene",
 }
-
 
 local root = uie.column({
     uie.image("header"),
-
 })
 scene.root = root
 
+function scene.load() end
 
-function scene.load()
-
-end
-
-
-function scene.enter()
-
-end
-
+function scene.enter() end
 
 return scene
