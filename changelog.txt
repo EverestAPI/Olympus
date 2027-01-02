@@ -3,4 +3,4 @@ and only contains the latest changes.
 Its purpose is to be shown in Olympus when updating.
 
 #changelog#
-∙ Properly detect the Celeste 1.5.0.0 beta version
+∙ Properly check for dev-1.5 updates when on the dev-1.5 branch

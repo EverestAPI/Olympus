@@ -555,28 +555,62 @@ scene.installs:hook({
     end
 })
 
+local versionComponentsCache = {}
+
+local function extractEverestVersionComponents(allTheVersions, versionString)
+    if not versionString then
+        return {nil, "stable"}
+    end
+    if versionComponentsCache[versionString] then
+        return versionComponentsCache[versionString]
+    end
+    
+    local everestBranches = {}
+    for _, version in pairs(allTheVersions) do
+        everestBranches[version.branch] = 1
+    end
+    for branch, _ in pairs(everestBranches) do
+        log.debug("Found Everest branch:", branch)
+    end
+
+    local everestVersion = versionString:match("^1%.([0-9]+)%.0%-")
+    local everestBranch = nil
+    for branch, _ in pairs(everestBranches) do
+        if versionString:sub(-#branch) == branch then
+            everestBranch = branch
+        end
+    end
+
+    log.debug("Everest version string is", versionString, 
+        ", extracted number", everestVersion, 
+        "and branch", everestBranch)
+
+    if not everestBranch then
+        log.warning("Defaulting to stable branch!")
+        everestBranch = "stable"
+    end
+    
+    local components = {everestVersion, everestBranch}
+    versionComponentsCache[versionString] = components
+    return components
+end
+
 function scene.checkEverestUpdateAvailable(versionString, cb)
     threader.routine(function()
-        local everestVersion = versionString and versionString:match("^1.([0-9]+).0-")
-        local everestBranch = versionString and versionString:match("-([a-z]+)$")
-        log.debug("Everest version string is", versionString, ", extracted number", everestVersion, "and branch", everestBranch)
-
-        if everestBranch ~= "dev" and everestBranch ~= "beta" and everestBranch ~= "stable" then
-            log.warning("Defaulting to stable branch!")
-            everestBranch = "stable"
-        end
-
         local allTheVersions, err = threader.wrap("utils").downloadJSON(
-                config.apiMirror
-                and "https://everestapi.github.io/updatermirror/everest_versions.json"
-                or "https://maddie480.ovh/celeste/everest-versions"
+            config.apiMirror
+            and "https://everestapi.github.io/updatermirror/everest_versions.json"
+            or "https://maddie480.ovh/celeste/everest-versions"
         ):result()
 
         if not allTheVersions then
             log.error("error downloading Everest versions list: ", err)
             return
         end
-
+        
+        local everestVersion, everestBranch = table.unpack(
+            extractEverestVersionComponents(allTheVersions, versionString)
+        )
         for bi = 1, #allTheVersions do
             local version = allTheVersions[bi]
             if version.branch == everestBranch then
